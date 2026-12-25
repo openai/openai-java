@@ -15,7 +15,12 @@ internal class SessionUsageUpdatedEventTest {
             SessionUsageUpdatedEvent.builder()
                 .eventId("evt_usage_001")
                 .usage(
-                    SessionUsage.builder().seconds(32.0).activeSeconds(0L).pausedSeconds(0L).build()
+                    SessionUsage.builder()
+                        .seconds(32.0)
+                        .activeSeconds(0L)
+                        .pausedSeconds(0L)
+                        .videoSeconds(0L)
+                        .build()
                 )
                 .clientEventId("client_event_id")
                 .contextWindow(
@@ -26,7 +31,12 @@ internal class SessionUsageUpdatedEventTest {
         assertThat(sessionUsageUpdatedEvent.eventId()).contains("evt_usage_001")
         assertThat(sessionUsageUpdatedEvent.usage())
             .contains(
-                SessionUsage.builder().seconds(32.0).activeSeconds(0L).pausedSeconds(0L).build()
+                SessionUsage.builder()
+                    .seconds(32.0)
+                    .activeSeconds(0L)
+                    .pausedSeconds(0L)
+                    .videoSeconds(0L)
+                    .build()
             )
         assertThat(sessionUsageUpdatedEvent.clientEventId()).contains("client_event_id")
         assertThat(sessionUsageUpdatedEvent.contextWindow())

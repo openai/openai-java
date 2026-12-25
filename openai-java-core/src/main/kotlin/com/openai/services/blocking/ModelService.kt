@@ -59,10 +59,7 @@ interface ModelService {
     fun retrieve(model: String, requestOptions: RequestOptions): Model =
         retrieve(model, ModelRetrieveParams.none(), requestOptions)
 
-    /**
-     * Lists the currently available models, and provides basic information about each one such as
-     * the owner and availability.
-     */
+    /** Lists the models available to your organization. */
     fun list(): ModelListPage = list(ModelListParams.none())
 
     /** @see list */

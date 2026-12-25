@@ -17,6 +17,906 @@ import org.junit.jupiter.params.provider.EnumSource
 internal class AgentSessionEventTest {
 
     @Test
+    fun ofOutcomeSet() {
+        val outcomeSet =
+            AgentSessionEvent.AgentSessionOutcomeSet.builder()
+                .eventId("event_id")
+                .outcomeId("outcome_id")
+                .sessionId("session_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent = AgentSessionEvent.ofOutcomeSet(outcomeSet)
+
+        assertThat(agentSessionEvent.outcomeSet()).contains(outcomeSet)
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeSetRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeSet(
+                AgentSessionEvent.AgentSessionOutcomeSet.builder()
+                    .eventId("event_id")
+                    .outcomeId("outcome_id")
+                    .sessionId("session_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeCleared() {
+        val outcomeCleared =
+            AgentSessionEvent.AgentSessionOutcomeCleared.builder()
+                .eventId("event_id")
+                .outcomeId("outcome_id")
+                .sessionId("session_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent = AgentSessionEvent.ofOutcomeCleared(outcomeCleared)
+
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).contains(outcomeCleared)
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeClearedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeCleared(
+                AgentSessionEvent.AgentSessionOutcomeCleared.builder()
+                    .eventId("event_id")
+                    .outcomeId("outcome_id")
+                    .sessionId("session_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationStarted() {
+        val outcomeEvaluationStarted =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationStarted.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationStarted(outcomeEvaluationStarted)
+
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).contains(outcomeEvaluationStarted)
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationStartedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationStarted(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationStarted.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationHeartbeat() {
+        val outcomeEvaluationHeartbeat =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationHeartbeat.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationHeartbeat(outcomeEvaluationHeartbeat)
+
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat())
+            .contains(outcomeEvaluationHeartbeat)
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationHeartbeatRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationHeartbeat(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationHeartbeat.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationCompleted() {
+        val outcomeEvaluationCompleted =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationCompleted.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationCompleted(outcomeEvaluationCompleted)
+
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted())
+            .contains(outcomeEvaluationCompleted)
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationCompletedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationCompleted(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationCompleted.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationFailed() {
+        val outcomeEvaluationFailed =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationFailed.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent = AgentSessionEvent.ofOutcomeEvaluationFailed(outcomeEvaluationFailed)
+
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).contains(outcomeEvaluationFailed)
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationFailedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationFailed(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationFailed.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
+    fun ofOutcomeEvaluationInterrupted() {
+        val outcomeEvaluationInterrupted =
+            AgentSessionEvent.AgentSessionOutcomeEvaluationInterrupted.builder()
+                .evaluation(
+                    OutcomeEvaluation.builder()
+                        .id("id")
+                        .error(
+                            OutcomeEvaluation.Error.builder()
+                                .code("code")
+                                .message("message")
+                                .build()
+                        )
+                        .feedback("feedback")
+                        .iteration(0L)
+                        .outcomeId("outcome_id")
+                        .sessionId("session_id")
+                        .status(OutcomeEvaluation.Status.QUEUED)
+                        .turnId("turn_id")
+                        .usage(
+                            TokenUsage.builder()
+                                .inputTokens(0L)
+                                .inputTokensDetails(
+                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
+                                )
+                                .outputTokens(0L)
+                                .outputTokensDetails(
+                                    TokenUsage.OutputTokensDetails.builder()
+                                        .reasoningTokens(0L)
+                                        .build()
+                                )
+                                .totalTokens(0L)
+                                .build()
+                        )
+                        .verdict(OutcomeEvaluation.Verdict.PASS)
+                        .build()
+                )
+                .eventId("event_id")
+                .sessionId("session_id")
+                .turnId("turn_id")
+                .obfuscation("obfuscation")
+                .build()
+
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationInterrupted(outcomeEvaluationInterrupted)
+
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted())
+            .contains(outcomeEvaluationInterrupted)
+        assertThat(agentSessionEvent.error()).isEmpty
+        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
+        assertThat(agentSessionEvent.environmentReady()).isEmpty
+        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
+        assertThat(agentSessionEvent.environmentExpired()).isEmpty
+        assertThat(agentSessionEvent.environmentReset()).isEmpty
+        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
+        assertThat(agentSessionEvent.created()).isEmpty
+        assertThat(agentSessionEvent.turnCreated()).isEmpty
+        assertThat(agentSessionEvent.turnInProgress()).isEmpty
+        assertThat(agentSessionEvent.turnCompleted()).isEmpty
+        assertThat(agentSessionEvent.turnFailed()).isEmpty
+        assertThat(agentSessionEvent.turnCancelled()).isEmpty
+        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
+        assertThat(agentSessionEvent.expired()).isEmpty
+        assertThat(agentSessionEvent.idle()).isEmpty
+        assertThat(agentSessionEvent.budgetReached()).isEmpty
+        assertThat(agentSessionEvent.inProgress()).isEmpty
+        assertThat(agentSessionEvent.requiresAction()).isEmpty
+        assertThat(agentSessionEvent.failed()).isEmpty
+        assertThat(agentSessionEvent.environmentPending()).isEmpty
+        assertThat(agentSessionEvent.environmentConnected()).isEmpty
+        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
+        assertThat(agentSessionEvent.environmentFailed()).isEmpty
+        assertThat(agentSessionEvent.subagentCreated()).isEmpty
+        assertThat(agentSessionEvent.subagentActive()).isEmpty
+        assertThat(agentSessionEvent.subagentClosed()).isEmpty
+        assertThat(agentSessionEvent.turnItemDone()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
+        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
+    }
+
+    @Test
+    fun ofOutcomeEvaluationInterruptedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val agentSessionEvent =
+            AgentSessionEvent.ofOutcomeEvaluationInterrupted(
+                AgentSessionEvent.AgentSessionOutcomeEvaluationInterrupted.builder()
+                    .evaluation(
+                        OutcomeEvaluation.builder()
+                            .id("id")
+                            .error(
+                                OutcomeEvaluation.Error.builder()
+                                    .code("code")
+                                    .message("message")
+                                    .build()
+                            )
+                            .feedback("feedback")
+                            .iteration(0L)
+                            .outcomeId("outcome_id")
+                            .sessionId("session_id")
+                            .status(OutcomeEvaluation.Status.QUEUED)
+                            .turnId("turn_id")
+                            .usage(
+                                TokenUsage.builder()
+                                    .inputTokens(0L)
+                                    .inputTokensDetails(
+                                        TokenUsage.InputTokensDetails.builder()
+                                            .cachedTokens(0L)
+                                            .build()
+                                    )
+                                    .outputTokens(0L)
+                                    .outputTokensDetails(
+                                        TokenUsage.OutputTokensDetails.builder()
+                                            .reasoningTokens(0L)
+                                            .build()
+                                    )
+                                    .totalTokens(0L)
+                                    .build()
+                            )
+                            .verdict(OutcomeEvaluation.Verdict.PASS)
+                            .build()
+                    )
+                    .eventId("event_id")
+                    .sessionId("session_id")
+                    .turnId("turn_id")
+                    .obfuscation("obfuscation")
+                    .build()
+            )
+
+        val roundtrippedAgentSessionEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(agentSessionEvent),
+                jacksonTypeRef<AgentSessionEvent>(),
+            )
+
+        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
+    }
+
+    @Test
     fun ofError() {
         val error =
             AgentSessionErrorEvent.builder()
@@ -35,6 +935,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofError(error)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).contains(error)
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -71,13 +978,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -127,6 +1027,13 @@ internal class AgentSessionEventTest {
         val agentSessionEvent =
             AgentSessionEvent.ofBudgetConsumedPercentage(budgetConsumedPercentage)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).contains(budgetConsumedPercentage)
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -163,13 +1070,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -225,6 +1125,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentReady(environmentReady)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).contains(environmentReady)
@@ -261,13 +1168,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -332,6 +1232,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentSuspended(environmentSuspended)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -368,13 +1275,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -439,6 +1339,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentExpired(environmentExpired)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -475,13 +1382,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -534,6 +1434,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentReset(environmentReset)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -570,13 +1477,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -619,6 +1519,13 @@ internal class AgentSessionEventTest {
         val agentSessionEvent =
             AgentSessionEvent.ofOutputCommandExecutionOutputDelta(outputCommandExecutionOutputDelta)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -656,13 +1563,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -817,6 +1717,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofCreated(created)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -853,13 +1760,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1056,6 +1956,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnCreated(turnCreated)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -1092,13 +1999,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1215,6 +2115,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnInProgress(turnInProgress)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -1251,13 +2158,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1387,6 +2287,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnCompleted(turnCompleted)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -1423,13 +2330,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1572,6 +2472,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnFailed(turnFailed)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -1608,13 +2515,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1757,6 +2657,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnCancelled(turnCancelled)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -1793,13 +2700,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -1901,6 +2801,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnItemAdded(turnItemAdded)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -1937,13 +2844,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -2106,6 +3006,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofExpired(expired)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -2142,13 +3049,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -2421,6 +3321,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofIdle(idle)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -2457,13 +3364,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -2736,6 +3636,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofBudgetReached(budgetReached)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -2772,13 +3679,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3051,6 +3951,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofInProgress(inProgress)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -3087,13 +3994,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3366,6 +4266,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofRequiresAction(requiresAction)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -3402,13 +4309,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3681,6 +4581,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofFailed(failed)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -3717,13 +4624,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -3895,6 +4795,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentPending(environmentPending)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -3931,13 +4838,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4002,6 +4902,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentConnected(environmentConnected)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4038,13 +4945,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4109,6 +5009,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentDisconnected(environmentDisconnected)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4145,13 +5052,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4216,6 +5116,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofEnvironmentFailed(environmentFailed)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4252,13 +5159,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4335,6 +5235,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofSubagentCreated(subagentCreated)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4371,13 +5278,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4468,6 +5368,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofSubagentActive(subagentActive)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4504,13 +5411,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4601,6 +5501,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofSubagentClosed(subagentClosed)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4637,13 +5544,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4718,6 +5618,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnItemDone(turnItemDone)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4754,13 +5661,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4811,6 +5711,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnContentPartAdded(turnContentPartAdded)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4847,13 +5754,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4898,6 +5798,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnContentPartDone(turnContentPartDone)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -4934,13 +5841,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -4985,6 +5885,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnOutputTextDelta(turnOutputTextDelta)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -5021,13 +5928,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5072,6 +5972,13 @@ internal class AgentSessionEventTest {
 
         val agentSessionEvent = AgentSessionEvent.ofTurnOutputTextDone(turnOutputTextDone)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -5108,13 +6015,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5160,6 +6060,13 @@ internal class AgentSessionEventTest {
         val agentSessionEvent =
             AgentSessionEvent.ofTurnReasoningSummaryPartAdded(turnReasoningSummaryPartAdded)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -5197,13 +6104,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5250,6 +6150,13 @@ internal class AgentSessionEventTest {
         val agentSessionEvent =
             AgentSessionEvent.ofTurnReasoningSummaryPartDone(turnReasoningSummaryPartDone)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -5287,13 +6194,6 @@ internal class AgentSessionEventTest {
             .contains(turnReasoningSummaryPartDone)
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5340,6 +6240,13 @@ internal class AgentSessionEventTest {
         val agentSessionEvent =
             AgentSessionEvent.ofTurnReasoningSummaryTextDelta(turnReasoningSummaryTextDelta)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -5377,13 +6284,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta())
             .contains(turnReasoningSummaryTextDelta)
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5429,6 +6329,13 @@ internal class AgentSessionEventTest {
         val agentSessionEvent =
             AgentSessionEvent.ofTurnReasoningSummaryTextDone(turnReasoningSummaryTextDone)
 
+        assertThat(agentSessionEvent.outcomeSet()).isEmpty
+        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
+        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
         assertThat(agentSessionEvent.error()).isEmpty
         assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
         assertThat(agentSessionEvent.environmentReady()).isEmpty
@@ -5466,13 +6373,6 @@ internal class AgentSessionEventTest {
         assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
         assertThat(agentSessionEvent.turnReasoningSummaryTextDone())
             .contains(turnReasoningSummaryTextDone)
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
     }
 
     @Test
@@ -5487,906 +6387,6 @@ internal class AgentSessionEventTest {
                     .sessionId("session_id")
                     .summaryIndex(0L)
                     .text("text")
-                    .turnId("turn_id")
-                    .obfuscation("obfuscation")
-                    .build()
-            )
-
-        val roundtrippedAgentSessionEvent =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(agentSessionEvent),
-                jacksonTypeRef<AgentSessionEvent>(),
-            )
-
-        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
-    }
-
-    @Test
-    fun ofOutcomeSet() {
-        val outcomeSet =
-            AgentSessionEvent.AgentSessionOutcomeSet.builder()
-                .eventId("event_id")
-                .outcomeId("outcome_id")
-                .sessionId("session_id")
-                .obfuscation("obfuscation")
-                .build()
-
-        val agentSessionEvent = AgentSessionEvent.ofOutcomeSet(outcomeSet)
-
-        assertThat(agentSessionEvent.error()).isEmpty
-        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
-        assertThat(agentSessionEvent.environmentReady()).isEmpty
-        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
-        assertThat(agentSessionEvent.environmentExpired()).isEmpty
-        assertThat(agentSessionEvent.environmentReset()).isEmpty
-        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
-        assertThat(agentSessionEvent.created()).isEmpty
-        assertThat(agentSessionEvent.turnCreated()).isEmpty
-        assertThat(agentSessionEvent.turnInProgress()).isEmpty
-        assertThat(agentSessionEvent.turnCompleted()).isEmpty
-        assertThat(agentSessionEvent.turnFailed()).isEmpty
-        assertThat(agentSessionEvent.turnCancelled()).isEmpty
-        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
-        assertThat(agentSessionEvent.expired()).isEmpty
-        assertThat(agentSessionEvent.idle()).isEmpty
-        assertThat(agentSessionEvent.budgetReached()).isEmpty
-        assertThat(agentSessionEvent.inProgress()).isEmpty
-        assertThat(agentSessionEvent.requiresAction()).isEmpty
-        assertThat(agentSessionEvent.failed()).isEmpty
-        assertThat(agentSessionEvent.environmentPending()).isEmpty
-        assertThat(agentSessionEvent.environmentConnected()).isEmpty
-        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
-        assertThat(agentSessionEvent.environmentFailed()).isEmpty
-        assertThat(agentSessionEvent.subagentCreated()).isEmpty
-        assertThat(agentSessionEvent.subagentActive()).isEmpty
-        assertThat(agentSessionEvent.subagentClosed()).isEmpty
-        assertThat(agentSessionEvent.turnItemDone()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).contains(outcomeSet)
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
-    }
-
-    @Test
-    fun ofOutcomeSetRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeSet(
-                AgentSessionEvent.AgentSessionOutcomeSet.builder()
-                    .eventId("event_id")
-                    .outcomeId("outcome_id")
-                    .sessionId("session_id")
-                    .obfuscation("obfuscation")
-                    .build()
-            )
-
-        val roundtrippedAgentSessionEvent =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(agentSessionEvent),
-                jacksonTypeRef<AgentSessionEvent>(),
-            )
-
-        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
-    }
-
-    @Test
-    fun ofOutcomeCleared() {
-        val outcomeCleared =
-            AgentSessionEvent.AgentSessionOutcomeCleared.builder()
-                .eventId("event_id")
-                .outcomeId("outcome_id")
-                .sessionId("session_id")
-                .obfuscation("obfuscation")
-                .build()
-
-        val agentSessionEvent = AgentSessionEvent.ofOutcomeCleared(outcomeCleared)
-
-        assertThat(agentSessionEvent.error()).isEmpty
-        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
-        assertThat(agentSessionEvent.environmentReady()).isEmpty
-        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
-        assertThat(agentSessionEvent.environmentExpired()).isEmpty
-        assertThat(agentSessionEvent.environmentReset()).isEmpty
-        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
-        assertThat(agentSessionEvent.created()).isEmpty
-        assertThat(agentSessionEvent.turnCreated()).isEmpty
-        assertThat(agentSessionEvent.turnInProgress()).isEmpty
-        assertThat(agentSessionEvent.turnCompleted()).isEmpty
-        assertThat(agentSessionEvent.turnFailed()).isEmpty
-        assertThat(agentSessionEvent.turnCancelled()).isEmpty
-        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
-        assertThat(agentSessionEvent.expired()).isEmpty
-        assertThat(agentSessionEvent.idle()).isEmpty
-        assertThat(agentSessionEvent.budgetReached()).isEmpty
-        assertThat(agentSessionEvent.inProgress()).isEmpty
-        assertThat(agentSessionEvent.requiresAction()).isEmpty
-        assertThat(agentSessionEvent.failed()).isEmpty
-        assertThat(agentSessionEvent.environmentPending()).isEmpty
-        assertThat(agentSessionEvent.environmentConnected()).isEmpty
-        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
-        assertThat(agentSessionEvent.environmentFailed()).isEmpty
-        assertThat(agentSessionEvent.subagentCreated()).isEmpty
-        assertThat(agentSessionEvent.subagentActive()).isEmpty
-        assertThat(agentSessionEvent.subagentClosed()).isEmpty
-        assertThat(agentSessionEvent.turnItemDone()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).contains(outcomeCleared)
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
-    }
-
-    @Test
-    fun ofOutcomeClearedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeCleared(
-                AgentSessionEvent.AgentSessionOutcomeCleared.builder()
-                    .eventId("event_id")
-                    .outcomeId("outcome_id")
-                    .sessionId("session_id")
-                    .obfuscation("obfuscation")
-                    .build()
-            )
-
-        val roundtrippedAgentSessionEvent =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(agentSessionEvent),
-                jacksonTypeRef<AgentSessionEvent>(),
-            )
-
-        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
-    }
-
-    @Test
-    fun ofOutcomeEvaluationStarted() {
-        val outcomeEvaluationStarted =
-            AgentSessionEvent.AgentSessionOutcomeEvaluationStarted.builder()
-                .evaluation(
-                    OutcomeEvaluation.builder()
-                        .id("id")
-                        .error(
-                            OutcomeEvaluation.Error.builder()
-                                .code("code")
-                                .message("message")
-                                .build()
-                        )
-                        .feedback("feedback")
-                        .iteration(0L)
-                        .outcomeId("outcome_id")
-                        .sessionId("session_id")
-                        .status(OutcomeEvaluation.Status.QUEUED)
-                        .turnId("turn_id")
-                        .usage(
-                            TokenUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    TokenUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .verdict(OutcomeEvaluation.Verdict.PASS)
-                        .build()
-                )
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .obfuscation("obfuscation")
-                .build()
-
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationStarted(outcomeEvaluationStarted)
-
-        assertThat(agentSessionEvent.error()).isEmpty
-        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
-        assertThat(agentSessionEvent.environmentReady()).isEmpty
-        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
-        assertThat(agentSessionEvent.environmentExpired()).isEmpty
-        assertThat(agentSessionEvent.environmentReset()).isEmpty
-        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
-        assertThat(agentSessionEvent.created()).isEmpty
-        assertThat(agentSessionEvent.turnCreated()).isEmpty
-        assertThat(agentSessionEvent.turnInProgress()).isEmpty
-        assertThat(agentSessionEvent.turnCompleted()).isEmpty
-        assertThat(agentSessionEvent.turnFailed()).isEmpty
-        assertThat(agentSessionEvent.turnCancelled()).isEmpty
-        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
-        assertThat(agentSessionEvent.expired()).isEmpty
-        assertThat(agentSessionEvent.idle()).isEmpty
-        assertThat(agentSessionEvent.budgetReached()).isEmpty
-        assertThat(agentSessionEvent.inProgress()).isEmpty
-        assertThat(agentSessionEvent.requiresAction()).isEmpty
-        assertThat(agentSessionEvent.failed()).isEmpty
-        assertThat(agentSessionEvent.environmentPending()).isEmpty
-        assertThat(agentSessionEvent.environmentConnected()).isEmpty
-        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
-        assertThat(agentSessionEvent.environmentFailed()).isEmpty
-        assertThat(agentSessionEvent.subagentCreated()).isEmpty
-        assertThat(agentSessionEvent.subagentActive()).isEmpty
-        assertThat(agentSessionEvent.subagentClosed()).isEmpty
-        assertThat(agentSessionEvent.turnItemDone()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).contains(outcomeEvaluationStarted)
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
-    }
-
-    @Test
-    fun ofOutcomeEvaluationStartedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationStarted(
-                AgentSessionEvent.AgentSessionOutcomeEvaluationStarted.builder()
-                    .evaluation(
-                        OutcomeEvaluation.builder()
-                            .id("id")
-                            .error(
-                                OutcomeEvaluation.Error.builder()
-                                    .code("code")
-                                    .message("message")
-                                    .build()
-                            )
-                            .feedback("feedback")
-                            .iteration(0L)
-                            .outcomeId("outcome_id")
-                            .sessionId("session_id")
-                            .status(OutcomeEvaluation.Status.QUEUED)
-                            .turnId("turn_id")
-                            .usage(
-                                TokenUsage.builder()
-                                    .inputTokens(0L)
-                                    .inputTokensDetails(
-                                        TokenUsage.InputTokensDetails.builder()
-                                            .cachedTokens(0L)
-                                            .build()
-                                    )
-                                    .outputTokens(0L)
-                                    .outputTokensDetails(
-                                        TokenUsage.OutputTokensDetails.builder()
-                                            .reasoningTokens(0L)
-                                            .build()
-                                    )
-                                    .totalTokens(0L)
-                                    .build()
-                            )
-                            .verdict(OutcomeEvaluation.Verdict.PASS)
-                            .build()
-                    )
-                    .eventId("event_id")
-                    .sessionId("session_id")
-                    .turnId("turn_id")
-                    .obfuscation("obfuscation")
-                    .build()
-            )
-
-        val roundtrippedAgentSessionEvent =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(agentSessionEvent),
-                jacksonTypeRef<AgentSessionEvent>(),
-            )
-
-        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
-    }
-
-    @Test
-    fun ofOutcomeEvaluationHeartbeat() {
-        val outcomeEvaluationHeartbeat =
-            AgentSessionEvent.AgentSessionOutcomeEvaluationHeartbeat.builder()
-                .evaluation(
-                    OutcomeEvaluation.builder()
-                        .id("id")
-                        .error(
-                            OutcomeEvaluation.Error.builder()
-                                .code("code")
-                                .message("message")
-                                .build()
-                        )
-                        .feedback("feedback")
-                        .iteration(0L)
-                        .outcomeId("outcome_id")
-                        .sessionId("session_id")
-                        .status(OutcomeEvaluation.Status.QUEUED)
-                        .turnId("turn_id")
-                        .usage(
-                            TokenUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    TokenUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .verdict(OutcomeEvaluation.Verdict.PASS)
-                        .build()
-                )
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .obfuscation("obfuscation")
-                .build()
-
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationHeartbeat(outcomeEvaluationHeartbeat)
-
-        assertThat(agentSessionEvent.error()).isEmpty
-        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
-        assertThat(agentSessionEvent.environmentReady()).isEmpty
-        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
-        assertThat(agentSessionEvent.environmentExpired()).isEmpty
-        assertThat(agentSessionEvent.environmentReset()).isEmpty
-        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
-        assertThat(agentSessionEvent.created()).isEmpty
-        assertThat(agentSessionEvent.turnCreated()).isEmpty
-        assertThat(agentSessionEvent.turnInProgress()).isEmpty
-        assertThat(agentSessionEvent.turnCompleted()).isEmpty
-        assertThat(agentSessionEvent.turnFailed()).isEmpty
-        assertThat(agentSessionEvent.turnCancelled()).isEmpty
-        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
-        assertThat(agentSessionEvent.expired()).isEmpty
-        assertThat(agentSessionEvent.idle()).isEmpty
-        assertThat(agentSessionEvent.budgetReached()).isEmpty
-        assertThat(agentSessionEvent.inProgress()).isEmpty
-        assertThat(agentSessionEvent.requiresAction()).isEmpty
-        assertThat(agentSessionEvent.failed()).isEmpty
-        assertThat(agentSessionEvent.environmentPending()).isEmpty
-        assertThat(agentSessionEvent.environmentConnected()).isEmpty
-        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
-        assertThat(agentSessionEvent.environmentFailed()).isEmpty
-        assertThat(agentSessionEvent.subagentCreated()).isEmpty
-        assertThat(agentSessionEvent.subagentActive()).isEmpty
-        assertThat(agentSessionEvent.subagentClosed()).isEmpty
-        assertThat(agentSessionEvent.turnItemDone()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat())
-            .contains(outcomeEvaluationHeartbeat)
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
-    }
-
-    @Test
-    fun ofOutcomeEvaluationHeartbeatRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationHeartbeat(
-                AgentSessionEvent.AgentSessionOutcomeEvaluationHeartbeat.builder()
-                    .evaluation(
-                        OutcomeEvaluation.builder()
-                            .id("id")
-                            .error(
-                                OutcomeEvaluation.Error.builder()
-                                    .code("code")
-                                    .message("message")
-                                    .build()
-                            )
-                            .feedback("feedback")
-                            .iteration(0L)
-                            .outcomeId("outcome_id")
-                            .sessionId("session_id")
-                            .status(OutcomeEvaluation.Status.QUEUED)
-                            .turnId("turn_id")
-                            .usage(
-                                TokenUsage.builder()
-                                    .inputTokens(0L)
-                                    .inputTokensDetails(
-                                        TokenUsage.InputTokensDetails.builder()
-                                            .cachedTokens(0L)
-                                            .build()
-                                    )
-                                    .outputTokens(0L)
-                                    .outputTokensDetails(
-                                        TokenUsage.OutputTokensDetails.builder()
-                                            .reasoningTokens(0L)
-                                            .build()
-                                    )
-                                    .totalTokens(0L)
-                                    .build()
-                            )
-                            .verdict(OutcomeEvaluation.Verdict.PASS)
-                            .build()
-                    )
-                    .eventId("event_id")
-                    .sessionId("session_id")
-                    .turnId("turn_id")
-                    .obfuscation("obfuscation")
-                    .build()
-            )
-
-        val roundtrippedAgentSessionEvent =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(agentSessionEvent),
-                jacksonTypeRef<AgentSessionEvent>(),
-            )
-
-        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
-    }
-
-    @Test
-    fun ofOutcomeEvaluationCompleted() {
-        val outcomeEvaluationCompleted =
-            AgentSessionEvent.AgentSessionOutcomeEvaluationCompleted.builder()
-                .evaluation(
-                    OutcomeEvaluation.builder()
-                        .id("id")
-                        .error(
-                            OutcomeEvaluation.Error.builder()
-                                .code("code")
-                                .message("message")
-                                .build()
-                        )
-                        .feedback("feedback")
-                        .iteration(0L)
-                        .outcomeId("outcome_id")
-                        .sessionId("session_id")
-                        .status(OutcomeEvaluation.Status.QUEUED)
-                        .turnId("turn_id")
-                        .usage(
-                            TokenUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    TokenUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .verdict(OutcomeEvaluation.Verdict.PASS)
-                        .build()
-                )
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .obfuscation("obfuscation")
-                .build()
-
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationCompleted(outcomeEvaluationCompleted)
-
-        assertThat(agentSessionEvent.error()).isEmpty
-        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
-        assertThat(agentSessionEvent.environmentReady()).isEmpty
-        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
-        assertThat(agentSessionEvent.environmentExpired()).isEmpty
-        assertThat(agentSessionEvent.environmentReset()).isEmpty
-        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
-        assertThat(agentSessionEvent.created()).isEmpty
-        assertThat(agentSessionEvent.turnCreated()).isEmpty
-        assertThat(agentSessionEvent.turnInProgress()).isEmpty
-        assertThat(agentSessionEvent.turnCompleted()).isEmpty
-        assertThat(agentSessionEvent.turnFailed()).isEmpty
-        assertThat(agentSessionEvent.turnCancelled()).isEmpty
-        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
-        assertThat(agentSessionEvent.expired()).isEmpty
-        assertThat(agentSessionEvent.idle()).isEmpty
-        assertThat(agentSessionEvent.budgetReached()).isEmpty
-        assertThat(agentSessionEvent.inProgress()).isEmpty
-        assertThat(agentSessionEvent.requiresAction()).isEmpty
-        assertThat(agentSessionEvent.failed()).isEmpty
-        assertThat(agentSessionEvent.environmentPending()).isEmpty
-        assertThat(agentSessionEvent.environmentConnected()).isEmpty
-        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
-        assertThat(agentSessionEvent.environmentFailed()).isEmpty
-        assertThat(agentSessionEvent.subagentCreated()).isEmpty
-        assertThat(agentSessionEvent.subagentActive()).isEmpty
-        assertThat(agentSessionEvent.subagentClosed()).isEmpty
-        assertThat(agentSessionEvent.turnItemDone()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted())
-            .contains(outcomeEvaluationCompleted)
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
-    }
-
-    @Test
-    fun ofOutcomeEvaluationCompletedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationCompleted(
-                AgentSessionEvent.AgentSessionOutcomeEvaluationCompleted.builder()
-                    .evaluation(
-                        OutcomeEvaluation.builder()
-                            .id("id")
-                            .error(
-                                OutcomeEvaluation.Error.builder()
-                                    .code("code")
-                                    .message("message")
-                                    .build()
-                            )
-                            .feedback("feedback")
-                            .iteration(0L)
-                            .outcomeId("outcome_id")
-                            .sessionId("session_id")
-                            .status(OutcomeEvaluation.Status.QUEUED)
-                            .turnId("turn_id")
-                            .usage(
-                                TokenUsage.builder()
-                                    .inputTokens(0L)
-                                    .inputTokensDetails(
-                                        TokenUsage.InputTokensDetails.builder()
-                                            .cachedTokens(0L)
-                                            .build()
-                                    )
-                                    .outputTokens(0L)
-                                    .outputTokensDetails(
-                                        TokenUsage.OutputTokensDetails.builder()
-                                            .reasoningTokens(0L)
-                                            .build()
-                                    )
-                                    .totalTokens(0L)
-                                    .build()
-                            )
-                            .verdict(OutcomeEvaluation.Verdict.PASS)
-                            .build()
-                    )
-                    .eventId("event_id")
-                    .sessionId("session_id")
-                    .turnId("turn_id")
-                    .obfuscation("obfuscation")
-                    .build()
-            )
-
-        val roundtrippedAgentSessionEvent =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(agentSessionEvent),
-                jacksonTypeRef<AgentSessionEvent>(),
-            )
-
-        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
-    }
-
-    @Test
-    fun ofOutcomeEvaluationFailed() {
-        val outcomeEvaluationFailed =
-            AgentSessionEvent.AgentSessionOutcomeEvaluationFailed.builder()
-                .evaluation(
-                    OutcomeEvaluation.builder()
-                        .id("id")
-                        .error(
-                            OutcomeEvaluation.Error.builder()
-                                .code("code")
-                                .message("message")
-                                .build()
-                        )
-                        .feedback("feedback")
-                        .iteration(0L)
-                        .outcomeId("outcome_id")
-                        .sessionId("session_id")
-                        .status(OutcomeEvaluation.Status.QUEUED)
-                        .turnId("turn_id")
-                        .usage(
-                            TokenUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    TokenUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .verdict(OutcomeEvaluation.Verdict.PASS)
-                        .build()
-                )
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .obfuscation("obfuscation")
-                .build()
-
-        val agentSessionEvent = AgentSessionEvent.ofOutcomeEvaluationFailed(outcomeEvaluationFailed)
-
-        assertThat(agentSessionEvent.error()).isEmpty
-        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
-        assertThat(agentSessionEvent.environmentReady()).isEmpty
-        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
-        assertThat(agentSessionEvent.environmentExpired()).isEmpty
-        assertThat(agentSessionEvent.environmentReset()).isEmpty
-        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
-        assertThat(agentSessionEvent.created()).isEmpty
-        assertThat(agentSessionEvent.turnCreated()).isEmpty
-        assertThat(agentSessionEvent.turnInProgress()).isEmpty
-        assertThat(agentSessionEvent.turnCompleted()).isEmpty
-        assertThat(agentSessionEvent.turnFailed()).isEmpty
-        assertThat(agentSessionEvent.turnCancelled()).isEmpty
-        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
-        assertThat(agentSessionEvent.expired()).isEmpty
-        assertThat(agentSessionEvent.idle()).isEmpty
-        assertThat(agentSessionEvent.budgetReached()).isEmpty
-        assertThat(agentSessionEvent.inProgress()).isEmpty
-        assertThat(agentSessionEvent.requiresAction()).isEmpty
-        assertThat(agentSessionEvent.failed()).isEmpty
-        assertThat(agentSessionEvent.environmentPending()).isEmpty
-        assertThat(agentSessionEvent.environmentConnected()).isEmpty
-        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
-        assertThat(agentSessionEvent.environmentFailed()).isEmpty
-        assertThat(agentSessionEvent.subagentCreated()).isEmpty
-        assertThat(agentSessionEvent.subagentActive()).isEmpty
-        assertThat(agentSessionEvent.subagentClosed()).isEmpty
-        assertThat(agentSessionEvent.turnItemDone()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).contains(outcomeEvaluationFailed)
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted()).isEmpty
-    }
-
-    @Test
-    fun ofOutcomeEvaluationFailedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationFailed(
-                AgentSessionEvent.AgentSessionOutcomeEvaluationFailed.builder()
-                    .evaluation(
-                        OutcomeEvaluation.builder()
-                            .id("id")
-                            .error(
-                                OutcomeEvaluation.Error.builder()
-                                    .code("code")
-                                    .message("message")
-                                    .build()
-                            )
-                            .feedback("feedback")
-                            .iteration(0L)
-                            .outcomeId("outcome_id")
-                            .sessionId("session_id")
-                            .status(OutcomeEvaluation.Status.QUEUED)
-                            .turnId("turn_id")
-                            .usage(
-                                TokenUsage.builder()
-                                    .inputTokens(0L)
-                                    .inputTokensDetails(
-                                        TokenUsage.InputTokensDetails.builder()
-                                            .cachedTokens(0L)
-                                            .build()
-                                    )
-                                    .outputTokens(0L)
-                                    .outputTokensDetails(
-                                        TokenUsage.OutputTokensDetails.builder()
-                                            .reasoningTokens(0L)
-                                            .build()
-                                    )
-                                    .totalTokens(0L)
-                                    .build()
-                            )
-                            .verdict(OutcomeEvaluation.Verdict.PASS)
-                            .build()
-                    )
-                    .eventId("event_id")
-                    .sessionId("session_id")
-                    .turnId("turn_id")
-                    .obfuscation("obfuscation")
-                    .build()
-            )
-
-        val roundtrippedAgentSessionEvent =
-            jsonMapper.readValue(
-                jsonMapper.writeValueAsString(agentSessionEvent),
-                jacksonTypeRef<AgentSessionEvent>(),
-            )
-
-        assertThat(roundtrippedAgentSessionEvent).isEqualTo(agentSessionEvent)
-    }
-
-    @Test
-    fun ofOutcomeEvaluationInterrupted() {
-        val outcomeEvaluationInterrupted =
-            AgentSessionEvent.AgentSessionOutcomeEvaluationInterrupted.builder()
-                .evaluation(
-                    OutcomeEvaluation.builder()
-                        .id("id")
-                        .error(
-                            OutcomeEvaluation.Error.builder()
-                                .code("code")
-                                .message("message")
-                                .build()
-                        )
-                        .feedback("feedback")
-                        .iteration(0L)
-                        .outcomeId("outcome_id")
-                        .sessionId("session_id")
-                        .status(OutcomeEvaluation.Status.QUEUED)
-                        .turnId("turn_id")
-                        .usage(
-                            TokenUsage.builder()
-                                .inputTokens(0L)
-                                .inputTokensDetails(
-                                    TokenUsage.InputTokensDetails.builder().cachedTokens(0L).build()
-                                )
-                                .outputTokens(0L)
-                                .outputTokensDetails(
-                                    TokenUsage.OutputTokensDetails.builder()
-                                        .reasoningTokens(0L)
-                                        .build()
-                                )
-                                .totalTokens(0L)
-                                .build()
-                        )
-                        .verdict(OutcomeEvaluation.Verdict.PASS)
-                        .build()
-                )
-                .eventId("event_id")
-                .sessionId("session_id")
-                .turnId("turn_id")
-                .obfuscation("obfuscation")
-                .build()
-
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationInterrupted(outcomeEvaluationInterrupted)
-
-        assertThat(agentSessionEvent.error()).isEmpty
-        assertThat(agentSessionEvent.budgetConsumedPercentage()).isEmpty
-        assertThat(agentSessionEvent.environmentReady()).isEmpty
-        assertThat(agentSessionEvent.environmentSuspended()).isEmpty
-        assertThat(agentSessionEvent.environmentExpired()).isEmpty
-        assertThat(agentSessionEvent.environmentReset()).isEmpty
-        assertThat(agentSessionEvent.outputCommandExecutionOutputDelta()).isEmpty
-        assertThat(agentSessionEvent.created()).isEmpty
-        assertThat(agentSessionEvent.turnCreated()).isEmpty
-        assertThat(agentSessionEvent.turnInProgress()).isEmpty
-        assertThat(agentSessionEvent.turnCompleted()).isEmpty
-        assertThat(agentSessionEvent.turnFailed()).isEmpty
-        assertThat(agentSessionEvent.turnCancelled()).isEmpty
-        assertThat(agentSessionEvent.turnItemAdded()).isEmpty
-        assertThat(agentSessionEvent.expired()).isEmpty
-        assertThat(agentSessionEvent.idle()).isEmpty
-        assertThat(agentSessionEvent.budgetReached()).isEmpty
-        assertThat(agentSessionEvent.inProgress()).isEmpty
-        assertThat(agentSessionEvent.requiresAction()).isEmpty
-        assertThat(agentSessionEvent.failed()).isEmpty
-        assertThat(agentSessionEvent.environmentPending()).isEmpty
-        assertThat(agentSessionEvent.environmentConnected()).isEmpty
-        assertThat(agentSessionEvent.environmentDisconnected()).isEmpty
-        assertThat(agentSessionEvent.environmentFailed()).isEmpty
-        assertThat(agentSessionEvent.subagentCreated()).isEmpty
-        assertThat(agentSessionEvent.subagentActive()).isEmpty
-        assertThat(agentSessionEvent.subagentClosed()).isEmpty
-        assertThat(agentSessionEvent.turnItemDone()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnContentPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnOutputTextDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartAdded()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryPartDone()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDelta()).isEmpty
-        assertThat(agentSessionEvent.turnReasoningSummaryTextDone()).isEmpty
-        assertThat(agentSessionEvent.outcomeSet()).isEmpty
-        assertThat(agentSessionEvent.outcomeCleared()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationStarted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationHeartbeat()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationCompleted()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationFailed()).isEmpty
-        assertThat(agentSessionEvent.outcomeEvaluationInterrupted())
-            .contains(outcomeEvaluationInterrupted)
-    }
-
-    @Test
-    fun ofOutcomeEvaluationInterruptedRoundtrip() {
-        val jsonMapper = jsonMapper()
-        val agentSessionEvent =
-            AgentSessionEvent.ofOutcomeEvaluationInterrupted(
-                AgentSessionEvent.AgentSessionOutcomeEvaluationInterrupted.builder()
-                    .evaluation(
-                        OutcomeEvaluation.builder()
-                            .id("id")
-                            .error(
-                                OutcomeEvaluation.Error.builder()
-                                    .code("code")
-                                    .message("message")
-                                    .build()
-                            )
-                            .feedback("feedback")
-                            .iteration(0L)
-                            .outcomeId("outcome_id")
-                            .sessionId("session_id")
-                            .status(OutcomeEvaluation.Status.QUEUED)
-                            .turnId("turn_id")
-                            .usage(
-                                TokenUsage.builder()
-                                    .inputTokens(0L)
-                                    .inputTokensDetails(
-                                        TokenUsage.InputTokensDetails.builder()
-                                            .cachedTokens(0L)
-                                            .build()
-                                    )
-                                    .outputTokens(0L)
-                                    .outputTokensDetails(
-                                        TokenUsage.OutputTokensDetails.builder()
-                                            .reasoningTokens(0L)
-                                            .build()
-                                    )
-                                    .totalTokens(0L)
-                                    .build()
-                            )
-                            .verdict(OutcomeEvaluation.Verdict.PASS)
-                            .build()
-                    )
-                    .eventId("event_id")
-                    .sessionId("session_id")
                     .turnId("turn_id")
                     .obfuscation("obfuscation")
                     .build()

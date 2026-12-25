@@ -659,6 +659,9 @@ private constructor(
 
             @JvmField val AGENT_SESSION_ACTION_REQUIRED = of("agent.session.action_required")
 
+            @JvmField
+            val AGENT_SESSION_ASYNC_ACTION_REQUESTED = of("agent.session.async_action_requested")
+
             @JvmField val AGENT_SESSION_IN_PROGRESS = of("agent.session.in_progress")
 
             @JvmField val AGENT_SESSION_IDLE = of("agent.session.idle")
@@ -697,6 +700,7 @@ private constructor(
             AGENT_ENVIRONMENT_EXPIRED,
             AGENT_SESSION_CREATED,
             AGENT_SESSION_ACTION_REQUIRED,
+            AGENT_SESSION_ASYNC_ACTION_REQUESTED,
             AGENT_SESSION_IN_PROGRESS,
             AGENT_SESSION_IDLE,
             AGENT_SESSION_FAILED,
@@ -738,6 +742,7 @@ private constructor(
             AGENT_ENVIRONMENT_EXPIRED,
             AGENT_SESSION_CREATED,
             AGENT_SESSION_ACTION_REQUIRED,
+            AGENT_SESSION_ASYNC_ACTION_REQUESTED,
             AGENT_SESSION_IN_PROGRESS,
             AGENT_SESSION_IDLE,
             AGENT_SESSION_FAILED,
@@ -782,6 +787,7 @@ private constructor(
                 AGENT_ENVIRONMENT_EXPIRED -> Value.AGENT_ENVIRONMENT_EXPIRED
                 AGENT_SESSION_CREATED -> Value.AGENT_SESSION_CREATED
                 AGENT_SESSION_ACTION_REQUIRED -> Value.AGENT_SESSION_ACTION_REQUIRED
+                AGENT_SESSION_ASYNC_ACTION_REQUESTED -> Value.AGENT_SESSION_ASYNC_ACTION_REQUESTED
                 AGENT_SESSION_IN_PROGRESS -> Value.AGENT_SESSION_IN_PROGRESS
                 AGENT_SESSION_IDLE -> Value.AGENT_SESSION_IDLE
                 AGENT_SESSION_FAILED -> Value.AGENT_SESSION_FAILED
@@ -825,6 +831,7 @@ private constructor(
                 AGENT_ENVIRONMENT_EXPIRED -> Known.AGENT_ENVIRONMENT_EXPIRED
                 AGENT_SESSION_CREATED -> Known.AGENT_SESSION_CREATED
                 AGENT_SESSION_ACTION_REQUIRED -> Known.AGENT_SESSION_ACTION_REQUIRED
+                AGENT_SESSION_ASYNC_ACTION_REQUESTED -> Known.AGENT_SESSION_ASYNC_ACTION_REQUESTED
                 AGENT_SESSION_IN_PROGRESS -> Known.AGENT_SESSION_IN_PROGRESS
                 AGENT_SESSION_IDLE -> Known.AGENT_SESSION_IDLE
                 AGENT_SESSION_FAILED -> Known.AGENT_SESSION_FAILED

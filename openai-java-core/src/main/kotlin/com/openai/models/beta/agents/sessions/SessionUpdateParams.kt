@@ -1968,6 +1968,8 @@ private constructor(
 
                     @JvmField val MAX = of("max")
 
+                    @JvmField val PERSISTENT = of("persistent")
+
                     @JvmStatic fun of(value: String) = Effort(JsonField.of(value))
                 }
 
@@ -1980,6 +1982,7 @@ private constructor(
                     HIGH,
                     XHIGH,
                     MAX,
+                    PERSISTENT,
                 }
 
                 /**
@@ -1999,6 +2002,7 @@ private constructor(
                     HIGH,
                     XHIGH,
                     MAX,
+                    PERSISTENT,
                     /**
                      * An enum member indicating that [Effort] was instantiated with an unknown
                      * value.
@@ -2022,6 +2026,7 @@ private constructor(
                         HIGH -> Value.HIGH
                         XHIGH -> Value.XHIGH
                         MAX -> Value.MAX
+                        PERSISTENT -> Value.PERSISTENT
                         else -> Value._UNKNOWN
                     }
 
@@ -2043,6 +2048,7 @@ private constructor(
                         HIGH -> Known.HIGH
                         XHIGH -> Known.XHIGH
                         MAX -> Known.MAX
+                        PERSISTENT -> Known.PERSISTENT
                         else -> throw OpenAIInvalidDataException("Unknown Effort: $value")
                     }
 

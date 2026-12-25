@@ -3,6 +3,7 @@
 package com.openai.models.webhooks
 
 import com.fasterxml.jackson.module.kotlin.jacksonTypeRef
+import com.openai.core.JsonValue
 import com.openai.core.jsonMapper
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -19,6 +20,11 @@ internal class LiveTransportConnectedWebhookEventTest {
                     LiveTransportConnectedWebhookEvent.Data.builder()
                         .sessionId("session_id")
                         .type(LiveTransportConnectedWebhookEvent.Data.Type.WEBRTC)
+                        .app(
+                            LiveTransportConnectedWebhookEvent.Data.App.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -30,6 +36,11 @@ internal class LiveTransportConnectedWebhookEventTest {
                 LiveTransportConnectedWebhookEvent.Data.builder()
                     .sessionId("session_id")
                     .type(LiveTransportConnectedWebhookEvent.Data.Type.WEBRTC)
+                    .app(
+                        LiveTransportConnectedWebhookEvent.Data.App.builder()
+                            .putAdditionalProperty("foo", JsonValue.from("bar"))
+                            .build()
+                    )
                     .build()
             )
 

@@ -10,6 +10,7 @@ import com.openai.services.async.ModelServiceAsync
 import java.util.Objects
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executor
+import kotlin.jvm.optionals.getOrNull
 
 /** @see ModelServiceAsync.list */
 class ModelListPageAsync
@@ -35,14 +36,70 @@ private constructor(
 
     fun _object_() = response._object_()
 
+    /** @see ModelListPageResponse.firstId */
+    fun firstId() = response.firstId()
+
+    fun firstIdOrThrow(): String =
+        firstId().orElseGet { response._firstId().getRequired("first_id") }
+
+    fun _firstId() = response._firstId()
+
+    /** @see ModelListPageResponse.hasMore */
+    fun hasMore() = response.hasMore()
+
+    fun hasMoreOrThrow(): Boolean =
+        hasMore().orElseGet { response._hasMore().getRequired("has_more") }
+
+    fun _hasMore() = response._hasMore()
+
+    /** @see ModelListPageResponse.lastId */
+    fun lastId() = response.lastId()
+
+    fun lastIdOrThrow(): String = lastId().orElseGet { response._lastId().getRequired("last_id") }
+
+    fun _lastId() = response._lastId()
+
     override fun items(): List<Model> = data().orElseGet { emptyList() }
 
-    override fun hasNextPage(): Boolean = false
+    override fun hasNextPage(): Boolean =
+        hasMore().orElse(true) && items().isNotEmpty() && lastId().isPresent
 
-    fun nextPageParams(): ModelListParams =
-        throw IllegalStateException("Cannot construct next page params")
+    fun nextPageParams(): ModelListParams {
+        val nextCursor =
+            lastId().getOrNull() ?: throw IllegalStateException("Cannot construct next page params")
+        return params.toBuilder().removeAdditionalQueryParams("after").after(nextCursor).build()
+    }
 
-    override fun nextPage(): CompletableFuture<ModelListPageAsync> = service.list(nextPageParams())
+    override fun nextPage(): CompletableFuture<ModelListPageAsync> {
+        val request = service.list(nextPageParams())
+        val continuation =
+            object : CompletableFuture<ModelListPageAsync>() {
+                override fun cancel(mayInterruptIfRunning: Boolean): Boolean {
+                    if (isDone) return isCancelled
+                    // Caller callbacks may block, so cancel the transport first.
+                    request.cancel(mayInterruptIfRunning)
+                    return super.cancel(mayInterruptIfRunning)
+                }
+            }
+        request.whenComplete { page, failure ->
+            if (failure != null) {
+                continuation.completeExceptionally(failure)
+                return@whenComplete
+            }
+            try {
+
+                check(page.hasMore().isPresent) {
+                    "Models pagination became unavailable during continuation. Restart the listing."
+                }
+
+                continuation.complete(page)
+            } catch (error: Throwable) {
+                continuation.completeExceptionally(error)
+            }
+        }
+
+        return continuation
+    }
 
     fun autoPager(): AutoPagerAsync<Model> = AutoPagerAsync.from(this, streamHandlerExecutor)
 

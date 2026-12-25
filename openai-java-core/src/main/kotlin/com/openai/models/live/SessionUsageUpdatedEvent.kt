@@ -19,7 +19,7 @@ import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 /**
- * Reports cumulative Live audio usage and, when available, the most recent context-window usage.
+ * Reports cumulative Live usage and, when available, the most recent context-window usage.
  * Delegated Responses token usage is reported separately in response.event events.
  */
 class SessionUsageUpdatedEvent
@@ -83,8 +83,8 @@ private constructor(
     @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
 
     /**
-     * The cumulative Live audio usage so far. The schema requires this property. Returns empty if
-     * the JSON property is missing or null.
+     * The cumulative Live usage so far. The schema requires this property. Returns empty if the
+     * JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -246,7 +246,7 @@ private constructor(
          */
         fun type(type: JsonValue) = apply { this.type = type }
 
-        /** The cumulative Live audio usage so far. */
+        /** The cumulative Live usage so far. */
         fun usage(usage: SessionUsage) = usage(JsonField.of(usage))
 
         /**

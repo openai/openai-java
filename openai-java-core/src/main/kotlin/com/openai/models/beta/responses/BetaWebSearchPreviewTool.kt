@@ -70,6 +70,8 @@ private constructor(
     fun typeOrThrow(): Type = type.getRequired("type")
 
     /**
+     * Response only. Omit this field when using `web_search_preview` or
+     * `web_search_preview_2025_03_11`. To choose which content types to search, use `web_search`.
      * Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -228,6 +230,11 @@ private constructor(
          */
         fun type(type: JsonField<Type>) = apply { this.type = type }
 
+        /**
+         * Response only. Omit this field when using `web_search_preview` or
+         * `web_search_preview_2025_03_11`. To choose which content types to search, use
+         * `web_search`.
+         */
         fun searchContentTypes(searchContentTypes: List<SearchContentType>) =
             searchContentTypes(JsonField.of(searchContentTypes))
 

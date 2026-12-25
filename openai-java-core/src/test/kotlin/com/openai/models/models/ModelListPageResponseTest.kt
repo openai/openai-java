@@ -23,6 +23,9 @@ internal class ModelListPageResponseTest {
                         .shutdownDate(LocalDate.parse("2019-12-27"))
                         .build()
                 )
+                .firstId("first_id")
+                .hasMore(true)
+                .lastId("last_id")
                 .build()
 
         assertThat(modelListPageResponse.data().getOrNull())
@@ -34,6 +37,9 @@ internal class ModelListPageResponseTest {
                     .shutdownDate(LocalDate.parse("2019-12-27"))
                     .build()
             )
+        assertThat(modelListPageResponse.firstId()).contains("first_id")
+        assertThat(modelListPageResponse.hasMore()).contains(true)
+        assertThat(modelListPageResponse.lastId()).contains("last_id")
 
         val jsonMapper = jsonMapper()
 

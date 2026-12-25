@@ -1335,6 +1335,12 @@ private constructor(
         companion object {
 
             @Deprecated(
+                "Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            @JvmField
+            val GPT_4_1_MINI_2025_04_14 = of("gpt-4.1-mini-2025-04-14")
+
+            @Deprecated(
                 "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             @JvmField
@@ -1364,6 +1370,10 @@ private constructor(
         /** An enum containing [Model]'s known values. */
         enum class Known {
             @Deprecated(
+                "Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            GPT_4_1_MINI_2025_04_14,
+            @Deprecated(
                 "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
             BABBAGE_002,
@@ -1391,6 +1401,10 @@ private constructor(
          * - It was constructed with an arbitrary value using the [of] method.
          */
         enum class Value {
+            @Deprecated(
+                "Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
+            )
+            GPT_4_1_MINI_2025_04_14,
             @Deprecated(
                 "Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements."
             )
@@ -1420,6 +1434,7 @@ private constructor(
          */
         fun value(): Value =
             when (this) {
+                GPT_4_1_MINI_2025_04_14 -> Value.GPT_4_1_MINI_2025_04_14
                 BABBAGE_002 -> Value.BABBAGE_002
                 DAVINCI_002 -> Value.DAVINCI_002
                 GPT_3_5_TURBO -> Value.GPT_3_5_TURBO
@@ -1438,6 +1453,7 @@ private constructor(
          */
         fun known(): Known =
             when (this) {
+                GPT_4_1_MINI_2025_04_14 -> Known.GPT_4_1_MINI_2025_04_14
                 BABBAGE_002 -> Known.BABBAGE_002
                 DAVINCI_002 -> Known.DAVINCI_002
                 GPT_3_5_TURBO -> Known.GPT_3_5_TURBO

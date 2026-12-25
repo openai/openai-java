@@ -25,6 +25,8 @@ import com.openai.models.admin.organization.projects.ProjectListPageResponse
 import com.openai.models.admin.organization.projects.ProjectListParams
 import com.openai.models.admin.organization.projects.ProjectRetrieveParams
 import com.openai.models.admin.organization.projects.ProjectUpdateParams
+import com.openai.services.blocking.admin.organization.projects.ApiKeyExpiryPolicyService
+import com.openai.services.blocking.admin.organization.projects.ApiKeyExpiryPolicyServiceImpl
 import com.openai.services.blocking.admin.organization.projects.ApiKeyService
 import com.openai.services.blocking.admin.organization.projects.ApiKeyServiceImpl
 import com.openai.services.blocking.admin.organization.projects.CertificateService
@@ -107,6 +109,10 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         TextWatermarkingServiceImpl(clientOptions)
     }
 
+    private val apiKeyExpiryPolicy: ApiKeyExpiryPolicyService by lazy {
+        ApiKeyExpiryPolicyServiceImpl(clientOptions)
+    }
+
     override fun withRawResponse(): ProjectService.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ProjectService =
@@ -141,6 +147,8 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
     override fun health(): HealthService = health
 
     override fun textWatermarking(): TextWatermarkingService = textWatermarking
+
+    override fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyService = apiKeyExpiryPolicy
 
     override fun create(params: ProjectCreateParams, requestOptions: RequestOptions): Project =
         // post /organization/projects
@@ -238,6 +246,10 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             TextWatermarkingServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val apiKeyExpiryPolicy: ApiKeyExpiryPolicyService.WithRawResponse by lazy {
+            ApiKeyExpiryPolicyServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ProjectService.WithRawResponse =
@@ -276,6 +288,9 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
         override fun health(): HealthService.WithRawResponse = health
 
         override fun textWatermarking(): TextWatermarkingService.WithRawResponse = textWatermarking
+
+        override fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyService.WithRawResponse =
+            apiKeyExpiryPolicy
 
         private val createHandler: Handler<Project> =
             jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
@@ -368,6 +383,13 @@ class ProjectServiceImpl internal constructor(private val clientOptions: ClientO
             params: ProjectUpdateParams,
             requestOptions: RequestOptions,
         ): HttpResponseFor<Project> {
+            val extra = params._additionalBodyProperties()
+            require(
+                (params._accessPrograms().isMissing() && "access_programs" !in extra) ||
+                    (params._externalKeyId().isMissing() && "external_key_id" !in extra)
+            ) {
+                "Send access_programs and external_key_id in separate requests."
+            }
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("projectId", params.projectId().getOrNull())

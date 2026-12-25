@@ -59,6 +59,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -126,6 +127,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -193,6 +195,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -262,6 +265,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -343,6 +347,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -434,6 +439,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -518,6 +524,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -597,6 +604,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -676,6 +684,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -750,6 +759,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -819,6 +829,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -888,6 +899,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -957,6 +969,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1026,6 +1039,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1095,6 +1109,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1164,6 +1179,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1233,6 +1249,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1302,6 +1319,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1371,6 +1389,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1451,6 +1470,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1498,6 +1518,11 @@ internal class UnwrapWebhookEventTest {
                     LiveTransportConnectedWebhookEvent.Data.builder()
                         .sessionId("session_id")
                         .type(LiveTransportConnectedWebhookEvent.Data.Type.WEBRTC)
+                        .app(
+                            LiveTransportConnectedWebhookEvent.Data.App.builder()
+                                .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                .build()
+                        )
                         .build()
                 )
                 .build()
@@ -1537,6 +1562,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1551,6 +1577,11 @@ internal class UnwrapWebhookEventTest {
                         LiveTransportConnectedWebhookEvent.Data.builder()
                             .sessionId("session_id")
                             .type(LiveTransportConnectedWebhookEvent.Data.Type.WEBRTC)
+                            .app(
+                                LiveTransportConnectedWebhookEvent.Data.App.builder()
+                                    .putAdditionalProperty("foo", JsonValue.from("bar"))
+                                    .build()
+                            )
                             .build()
                     )
                     .build()
@@ -1623,6 +1654,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1718,6 +1750,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1800,6 +1833,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1869,6 +1903,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -1938,6 +1973,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2007,6 +2043,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2079,6 +2116,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2151,6 +2189,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2222,6 +2261,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2293,6 +2333,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).contains(safetyWarningIssued)
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2360,6 +2401,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).contains(healthAlertResolved)
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2427,6 +2469,7 @@ internal class UnwrapWebhookEventTest {
         assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
         assertThat(unwrapWebhookEvent.healthAlertTriggered()).contains(healthAlertTriggered)
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested()).isEmpty
     }
 
     @Test
@@ -2438,6 +2481,98 @@ internal class UnwrapWebhookEventTest {
                     .id("id")
                     .createdAt(0L)
                     .data(HealthAlertTriggeredWebhookEvent.Data.builder().id("id").build())
+                    .build()
+            )
+
+        val roundtrippedUnwrapWebhookEvent =
+            jsonMapper.readValue(
+                jsonMapper.writeValueAsString(unwrapWebhookEvent),
+                jacksonTypeRef<UnwrapWebhookEvent>(),
+            )
+
+        assertThat(roundtrippedUnwrapWebhookEvent).isEqualTo(unwrapWebhookEvent)
+    }
+
+    @Test
+    fun ofAgentSessionAsyncActionRequested() {
+        val agentSessionAsyncActionRequested =
+            AgentSessionAsyncActionRequestedWebhookEvent.builder()
+                .id("id")
+                .createdAt(0L)
+                .data(
+                    AgentSessionAsyncActionRequestedWebhookEvent.Data.builder()
+                        .id("id")
+                        .requestedAction(
+                            AgentSessionAsyncActionRequestedWebhookEvent.Data.RequestedAction
+                                .builder()
+                                .callId("call_id")
+                                .turnId("turn_id")
+                                .build()
+                        )
+                        .build()
+                )
+                .build()
+
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofAgentSessionAsyncActionRequested(agentSessionAsyncActionRequested)
+
+        assertThat(unwrapWebhookEvent.agentEnvironmentExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentReady()).isEmpty
+        assertThat(unwrapWebhookEvent.agentEnvironmentSuspended()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionActionRequired()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionIdle()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionInProgress()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.batchCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.batchExpired()).isEmpty
+        assertThat(unwrapWebhookEvent.batchFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunCanceled()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.evalRunSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.fineTuningJobSucceeded()).isEmpty
+        assertThat(unwrapWebhookEvent.liveCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportConnected()).isEmpty
+        assertThat(unwrapWebhookEvent.liveTransportIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.realtimeCallIncoming()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCancelled()).isEmpty
+        assertThat(unwrapWebhookEvent.responseCompleted()).isEmpty
+        assertThat(unwrapWebhookEvent.responseFailed()).isEmpty
+        assertThat(unwrapWebhookEvent.responseIncomplete()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyDeactivationIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyOrgAlertCreated()).isEmpty
+        assertThat(unwrapWebhookEvent.safetyWarningIssued()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertResolved()).isEmpty
+        assertThat(unwrapWebhookEvent.healthAlertTriggered()).isEmpty
+        assertThat(unwrapWebhookEvent.agentSessionAsyncActionRequested())
+            .contains(agentSessionAsyncActionRequested)
+    }
+
+    @Test
+    fun ofAgentSessionAsyncActionRequestedRoundtrip() {
+        val jsonMapper = jsonMapper()
+        val unwrapWebhookEvent =
+            UnwrapWebhookEvent.ofAgentSessionAsyncActionRequested(
+                AgentSessionAsyncActionRequestedWebhookEvent.builder()
+                    .id("id")
+                    .createdAt(0L)
+                    .data(
+                        AgentSessionAsyncActionRequestedWebhookEvent.Data.builder()
+                            .id("id")
+                            .requestedAction(
+                                AgentSessionAsyncActionRequestedWebhookEvent.Data.RequestedAction
+                                    .builder()
+                                    .callId("call_id")
+                                    .turnId("turn_id")
+                                    .build()
+                            )
+                            .build()
+                    )
                     .build()
             )
 

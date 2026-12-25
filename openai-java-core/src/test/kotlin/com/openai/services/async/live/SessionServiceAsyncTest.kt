@@ -58,6 +58,7 @@ internal class SessionServiceAsyncTest {
                                 SessionAcceptParams.Session.Audio.builder()
                                     .output(
                                         SessionAcceptParams.Session.Audio.Output.builder()
+                                            .gainDb(0.0)
                                             .voice(BuiltInVoice.ALLOY)
                                             .build()
                                     )

@@ -364,6 +364,8 @@ private constructor(
 
             @JvmField val GPT_6_CYBER = of("gpt-6-cyber")
 
+            @JvmField val GPT_6_2_CYBER = of("gpt-6.2-cyber")
+
             @JvmField val GPT_ROSALIND_RESEARCH = of("gpt-rosalind-research")
 
             @JvmField val GPT_6_ROSALIND = of("gpt-6-rosalind")
@@ -459,6 +461,7 @@ private constructor(
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,
             GPT_6_CYBER,
+            GPT_6_2_CYBER,
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
@@ -550,6 +553,7 @@ private constructor(
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,
             GPT_6_CYBER,
+            GPT_6_2_CYBER,
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
@@ -597,6 +601,7 @@ private constructor(
                 GPT_DAYBREAK_RED_LATEST -> Value.GPT_DAYBREAK_RED_LATEST
                 GPT_5_6_CYBER -> Value.GPT_5_6_CYBER
                 GPT_6_CYBER -> Value.GPT_6_CYBER
+                GPT_6_2_CYBER -> Value.GPT_6_2_CYBER
                 GPT_ROSALIND_RESEARCH -> Value.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Value.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Value.GPT_6_2_ASTRA_LAW
@@ -642,6 +647,7 @@ private constructor(
                 GPT_DAYBREAK_RED_LATEST -> Known.GPT_DAYBREAK_RED_LATEST
                 GPT_5_6_CYBER -> Known.GPT_5_6_CYBER
                 GPT_6_CYBER -> Known.GPT_6_CYBER
+                GPT_6_2_CYBER -> Known.GPT_6_2_CYBER
                 GPT_ROSALIND_RESEARCH -> Known.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Known.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Known.GPT_6_2_ASTRA_LAW

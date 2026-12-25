@@ -63,10 +63,7 @@ interface ModelServiceAsync {
     fun retrieve(model: String, requestOptions: RequestOptions): CompletableFuture<Model> =
         retrieve(model, ModelRetrieveParams.none(), requestOptions)
 
-    /**
-     * Lists the currently available models, and provides basic information about each one such as
-     * the owner and availability.
-     */
+    /** Lists the models available to your organization. */
     fun list(): CompletableFuture<ModelListPageAsync> = list(ModelListParams.none())
 
     /** @see list */

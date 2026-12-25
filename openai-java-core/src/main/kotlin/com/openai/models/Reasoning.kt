@@ -69,12 +69,19 @@ private constructor(
     fun contextOrThrow(): Context = context.getRequired("context")
 
     /**
-     * Constrains effort on reasoning for reasoning models. Currently supported values are `none`,
-     * `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing reasoning effort can result
-     * in faster responses and fewer tokens used on reasoning in a response. Not all reasoning
-     * models support every value. See the
-     * [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for model-specific
-     * support. Returns empty if the JSON property is missing or null.
+     * Controls how much the model reasons. Lower effort can reduce latency and reasoning token use.
+     * Supported values and defaults depend on the model and API. Values can include `none`,
+     * `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
+     *
+     * The schema lists `medium` as the default. If you omit this field, the model's default can be
+     * `none`. If you need `medium`, set it explicitly when supported. A client that inserts
+     * `medium` can enable reasoning and cause the API to reject a custom `temperature` or `top_p`.
+     *
+     * When creating a response, use `reasoning.effort`. In Chat Completions, use
+     * `reasoning_effort`. The same model can accept `max` on Responses and reject it on Chat
+     * Completions. Chat Completions can reject an explicit `null`. See the
+     * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
+     * Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -117,7 +124,9 @@ private constructor(
     fun generateSummaryOrThrow(): GenerateSummary = generateSummary.getRequired("generate_summary")
 
     /**
-     * Controls the reasoning execution mode for the request.
+     * Controls the reasoning execution mode for the request. Some models support only `standard`.
+     * With those models, omit `reasoning.mode` to use the default. See
+     * [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
      *
      * When returned on a response, this is the effective execution mode. Returns empty if the JSON
      * property is missing or null.
@@ -278,12 +287,19 @@ private constructor(
         fun context(context: JsonField<Context>) = apply { this.context = context }
 
         /**
-         * Constrains effort on reasoning for reasoning models. Currently supported values are
-         * `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing reasoning effort
-         * can result in faster responses and fewer tokens used on reasoning in a response. Not all
-         * reasoning models support every value. See the
-         * [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-         * model-specific support.
+         * Controls how much the model reasons. Lower effort can reduce latency and reasoning token
+         * use. Supported values and defaults depend on the model and API. Values can include
+         * `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
+         *
+         * The schema lists `medium` as the default. If you omit this field, the model's default can
+         * be `none`. If you need `medium`, set it explicitly when supported. A client that inserts
+         * `medium` can enable reasoning and cause the API to reject a custom `temperature` or
+         * `top_p`.
+         *
+         * When creating a response, use `reasoning.effort`. In Chat Completions, use
+         * `reasoning_effort`. The same model can accept `max` on Responses and reject it on Chat
+         * Completions. Chat Completions can reject an explicit `null`. See the
+         * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
          */
         fun effort(effort: ReasoningEffort?) = effort(JsonField.ofNullable(effort))
 
@@ -341,7 +357,9 @@ private constructor(
         }
 
         /**
-         * Controls the reasoning execution mode for the request.
+         * Controls the reasoning execution mode for the request. Some models support only
+         * `standard`. With those models, omit `reasoning.mode` to use the default. See
+         * [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
          *
          * When returned on a response, this is the effective execution mode.
          */
@@ -1296,7 +1314,9 @@ private constructor(
     }
 
     /**
-     * Controls the reasoning execution mode for the request.
+     * Controls the reasoning execution mode for the request. Some models support only `standard`.
+     * With those models, omit `reasoning.mode` to use the default. See
+     * [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
      *
      * When returned on a response, this is the effective execution mode.
      */

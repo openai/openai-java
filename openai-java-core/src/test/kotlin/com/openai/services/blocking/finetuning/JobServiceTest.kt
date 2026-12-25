@@ -32,7 +32,7 @@ internal class JobServiceTest {
         val fineTuningJob =
             jobService.create(
                 JobCreateParams.builder()
-                    .model(JobCreateParams.Model.BABBAGE_002)
+                    .model(JobCreateParams.Model.GPT_4_1_MINI_2025_04_14)
                     .trainingFile("file-abc123")
                     .hyperparameters(
                         JobCreateParams.Hyperparameters.builder()
