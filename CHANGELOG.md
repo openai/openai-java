@@ -1,5 +1,17 @@
 # Changelog
 
+## [5.13.0](https://github.com/openai/openai-java/compare/v5.12.1...v5.13.0) (2026-12-26)
+
+
+### Features
+
+* **api:** expand model listing, agent, media, and admin APIs ([#1583](https://github.com/openai/openai-java/issues/1583)) ([37f4f4e](https://github.com/openai/openai-java/commit/37f4f4e85a52206945e8811916a6c370684464f1))
+
+
+### Build System
+
+* bump jvm in / ([#1566](https://github.com/openai/openai-java/issues/1566)) ([e060883](https://github.com/openai/openai-java/commit/e060883947af3a5cbeb353b0326d876feee2e110))
+
 ## [5.12.1](https://github.com/openai/openai-java/compare/v5.12.0...v5.12.1) (2026-12-23)
 
 
