@@ -17,12 +17,16 @@ import com.openai.core.toImmutable
 import com.openai.errors.OpenAIInvalidDataException
 import java.util.Collections
 import java.util.Objects
+import java.util.Optional
 import kotlin.jvm.optionals.getOrNull
 
 class ModelListPageResponse
 @JsonCreator(mode = JsonCreator.Mode.DISABLED)
 private constructor(
     private val data: JsonField<List<Model>>,
+    private val firstId: JsonField<String>,
+    private val hasMore: JsonField<Boolean>,
+    private val lastId: JsonField<String>,
     private val object_: JsonValue,
     private val additionalProperties: MutableMap<String, JsonValue>,
 ) {
@@ -30,8 +34,11 @@ private constructor(
     @JsonCreator
     private constructor(
         @JsonProperty("data") @ExcludeMissing data: JsonField<List<Model>> = JsonMissing.of(),
+        @JsonProperty("first_id") @ExcludeMissing firstId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("has_more") @ExcludeMissing hasMore: JsonField<Boolean> = JsonMissing.of(),
+        @JsonProperty("last_id") @ExcludeMissing lastId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("object") @ExcludeMissing object_: JsonValue = JsonMissing.of(),
-    ) : this(data.map { it.toImmutable() }, object_, mutableMapOf())
+    ) : this(data.map { it.toImmutable() }, firstId, hasMore, lastId, object_, mutableMapOf())
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.
@@ -44,6 +51,42 @@ private constructor(
      * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
      */
     fun dataOrThrow(): List<Model> = data.getRequired("data")
+
+    /**
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun firstId(): java.util.Optional<String> = firstId.getOptional("first_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun firstIdOrThrow(): String = firstId.getRequired("first_id")
+
+    /**
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun hasMore(): java.util.Optional<Boolean> = hasMore.getOptional("has_more")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun hasMoreOrThrow(): Boolean = hasMore.getRequired("has_more")
+
+    /**
+     * Returns empty if the JSON property is missing or null.
+     *
+     * @throws OpenAIInvalidDataException if the value has an unexpected type.
+     */
+    fun lastId(): java.util.Optional<String> = lastId.getOptional("last_id")
+
+    /**
+     * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or invalid.
+     */
+    fun lastIdOrThrow(): String = lastId.getRequired("last_id")
 
     /**
      * The schema requires this property. Returns empty if the JSON property is missing or null.
@@ -74,6 +117,27 @@ private constructor(
      */
     @JsonProperty("data") @ExcludeMissing fun _data(): JsonField<List<Model>> = data
 
+    /**
+     * Returns the raw JSON value of [firstId].
+     *
+     * Unlike [firstId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("first_id") @ExcludeMissing fun _firstId(): JsonField<String> = firstId
+
+    /**
+     * Returns the raw JSON value of [hasMore].
+     *
+     * Unlike [hasMore], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("has_more") @ExcludeMissing fun _hasMore(): JsonField<Boolean> = hasMore
+
+    /**
+     * Returns the raw JSON value of [lastId].
+     *
+     * Unlike [lastId], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("last_id") @ExcludeMissing fun _lastId(): JsonField<String> = lastId
+
     @JsonAnySetter
     private fun putAdditionalProperty(key: String, value: JsonValue) {
         additionalProperties.put(key, value)
@@ -88,7 +152,14 @@ private constructor(
      * values are preserved.
      */
     fun _allProperties(): Map<String, JsonValue> =
-        collectAllProperties(additionalProperties, "data" to this.data, "object" to this.object_)
+        collectAllProperties(
+            additionalProperties,
+            "data" to this.data,
+            "first_id" to this.firstId,
+            "has_more" to this.hasMore,
+            "last_id" to this.lastId,
+            "object" to this.object_,
+        )
 
     @JvmSynthetic
     internal fun _additionalProperties(): Map<String, JsonValue> =
@@ -117,12 +188,18 @@ private constructor(
     class Builder internal constructor() {
 
         private var data: JsonField<MutableList<Model>>? = null
+        private var firstId: JsonField<String> = JsonMissing.of()
+        private var hasMore: JsonField<Boolean> = JsonMissing.of()
+        private var lastId: JsonField<String> = JsonMissing.of()
         private var object_: JsonValue = JsonValue.from("list")
         private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
         @JvmSynthetic
         internal fun from(modelListPageResponse: ModelListPageResponse) = apply {
             data = modelListPageResponse.data.map { it.toMutableList() }
+            firstId = modelListPageResponse.firstId
+            hasMore = modelListPageResponse.hasMore
+            lastId = modelListPageResponse.lastId
             object_ = modelListPageResponse.object_
             additionalProperties = modelListPageResponse.additionalProperties.toMutableMap()
         }
@@ -151,6 +228,42 @@ private constructor(
                     checkKnown("data", it).add(data)
                 }
         }
+
+        fun firstId(firstId: String?) = firstId(JsonField.ofNullable(firstId))
+
+        /** Alias for calling [Builder.firstId] with `firstId.orElse(null)`. */
+        fun firstId(firstId: Optional<String>) = firstId(firstId.getOrNull())
+
+        /**
+         * Sets [Builder.firstId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.firstId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun firstId(firstId: JsonField<String>) = apply { this.firstId = firstId }
+
+        fun hasMore(hasMore: Boolean) = hasMore(JsonField.of(hasMore))
+
+        /**
+         * Sets [Builder.hasMore] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.hasMore] with a well-typed [Boolean] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun hasMore(hasMore: JsonField<Boolean>) = apply { this.hasMore = hasMore }
+
+        fun lastId(lastId: String?) = lastId(JsonField.ofNullable(lastId))
+
+        /** Alias for calling [Builder.lastId] with `lastId.orElse(null)`. */
+        fun lastId(lastId: Optional<String>) = lastId(lastId.getOrNull())
+
+        /**
+         * Sets [Builder.lastId] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.lastId] with a well-typed [String] value instead. This
+         * method is primarily for setting the field to an undocumented or not yet supported value.
+         */
+        fun lastId(lastId: JsonField<String>) = apply { this.lastId = lastId }
 
         /**
          * Sets the field to an arbitrary JSON value.
@@ -200,6 +313,9 @@ private constructor(
         fun build(): ModelListPageResponse =
             ModelListPageResponse(
                 checkRequired("data", data).map { it.toImmutable() },
+                firstId,
+                hasMore,
+                lastId,
                 object_,
                 additionalProperties.toMutableMap(),
             )
@@ -221,6 +337,9 @@ private constructor(
         }
 
         dataOrThrow().forEach { it.validate() }
+        firstId()
+        hasMore()
+        lastId()
         object_OrThrow()
         validated = true
     }
@@ -241,6 +360,9 @@ private constructor(
     @JvmSynthetic
     internal fun validity(): Int =
         (data.asKnown().getOrNull()?.sumOf { it.validity().toInt() } ?: 0) +
+            (if (firstId.asKnown().isPresent) 1 else 0) +
+            (if (hasMore.asKnown().isPresent) 1 else 0) +
+            (if (lastId.asKnown().isPresent) 1 else 0) +
             object_.let { if (it == JsonValue.from("list")) 1 else 0 }
 
     override fun equals(other: Any?): Boolean {
@@ -250,14 +372,19 @@ private constructor(
 
         return other is ModelListPageResponse &&
             data == other.data &&
+            firstId == other.firstId &&
+            hasMore == other.hasMore &&
+            lastId == other.lastId &&
             object_ == other.object_ &&
             additionalProperties == other.additionalProperties
     }
 
-    private val hashCode: Int by lazy { Objects.hash(data, object_, additionalProperties) }
+    private val hashCode: Int by lazy {
+        Objects.hash(data, firstId, hasMore, lastId, object_, additionalProperties)
+    }
 
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "ModelListPageResponse{data=$data, object_=$object_, additionalProperties=$additionalProperties}"
+        "ModelListPageResponse{data=$data, firstId=$firstId, hasMore=$hasMore, lastId=$lastId, object_=$object_, additionalProperties=$additionalProperties}"
 }

@@ -308,8 +308,9 @@ private constructor(
         ) : this(url, detail, mutableMapOf())
 
         /**
-         * Either a URL of the image or the base64 encoded image data. The schema requires this
-         * property. Returns empty if the JSON property is missing or null.
+         * A fully qualified image URL or a Base64 data URL with the image's media type. For a PNG,
+         * prefix the Base64 data with `data:image/png;base64,`. The schema requires this property.
+         * Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -403,7 +404,10 @@ private constructor(
                 additionalProperties = imageUrl.additionalProperties.toMutableMap()
             }
 
-            /** Either a URL of the image or the base64 encoded image data. */
+            /**
+             * A fully qualified image URL or a Base64 data URL with the image's media type. For a
+             * PNG, prefix the Base64 data with `data:image/png;base64,`.
+             */
             fun url(url: String) = url(JsonField.of(url))
 
             /**

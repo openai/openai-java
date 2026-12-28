@@ -274,7 +274,15 @@ internal class AuditLogListResponseTest {
                         .id("id")
                         .changesRequested(
                             AuditLogListResponse.ProjectUpdated.ChangesRequested.builder()
+                                .daybreakBlueEnabled(true)
+                                .daybreakRedEnabled(true)
                                 .title("title")
+                                .build()
+                        )
+                        .previous(
+                            AuditLogListResponse.ProjectUpdated.Previous.builder()
+                                .daybreakBlueEnabled(true)
+                                .daybreakRedEnabled(true)
                                 .build()
                         )
                         .build()
@@ -738,7 +746,15 @@ internal class AuditLogListResponseTest {
                     .id("id")
                     .changesRequested(
                         AuditLogListResponse.ProjectUpdated.ChangesRequested.builder()
+                            .daybreakBlueEnabled(true)
+                            .daybreakRedEnabled(true)
                             .title("title")
+                            .build()
+                    )
+                    .previous(
+                        AuditLogListResponse.ProjectUpdated.Previous.builder()
+                            .daybreakBlueEnabled(true)
+                            .daybreakRedEnabled(true)
                             .build()
                     )
                     .build()

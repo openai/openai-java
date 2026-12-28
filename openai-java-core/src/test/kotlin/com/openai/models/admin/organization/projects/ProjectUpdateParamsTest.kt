@@ -11,6 +11,11 @@ internal class ProjectUpdateParamsTest {
     fun create() {
         ProjectUpdateParams.builder()
             .projectId("project_id")
+            .accessPrograms(
+                ProjectUpdateParams.AccessPrograms.builder()
+                    .cyber(ProjectUpdateParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
             .externalKeyId("external_key_id")
             .geography("geography")
             .name("name")
@@ -31,6 +36,11 @@ internal class ProjectUpdateParamsTest {
         val params =
             ProjectUpdateParams.builder()
                 .projectId("project_id")
+                .accessPrograms(
+                    ProjectUpdateParams.AccessPrograms.builder()
+                        .cyber(ProjectUpdateParams.AccessPrograms.Cyber.STANDARD)
+                        .build()
+                )
                 .externalKeyId("external_key_id")
                 .geography("geography")
                 .name("name")
@@ -38,6 +48,12 @@ internal class ProjectUpdateParamsTest {
 
         val body = params._body()
 
+        assertThat(body.accessPrograms())
+            .contains(
+                ProjectUpdateParams.AccessPrograms.builder()
+                    .cyber(ProjectUpdateParams.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
         assertThat(body.externalKeyId()).contains("external_key_id")
         assertThat(body.geography()).contains("geography")
         assertThat(body.name()).contains("name")

@@ -30,6 +30,11 @@ internal class InputTokenServiceAsyncTest {
         val responseFuture =
             inputTokenServiceAsync.count(
                 InputTokenCountParams.builder()
+                    .accessPrograms(
+                        InputTokenCountParams.AccessPrograms.builder()
+                            .cyber(InputTokenCountParams.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .conversation("string")
                     .input("string")
                     .instructions("instructions")

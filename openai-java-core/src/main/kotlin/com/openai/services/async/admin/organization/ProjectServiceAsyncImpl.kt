@@ -25,6 +25,8 @@ import com.openai.models.admin.organization.projects.ProjectListPageResponse
 import com.openai.models.admin.organization.projects.ProjectListParams
 import com.openai.models.admin.organization.projects.ProjectRetrieveParams
 import com.openai.models.admin.organization.projects.ProjectUpdateParams
+import com.openai.services.async.admin.organization.projects.ApiKeyExpiryPolicyServiceAsync
+import com.openai.services.async.admin.organization.projects.ApiKeyExpiryPolicyServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.ApiKeyServiceAsync
 import com.openai.services.async.admin.organization.projects.ApiKeyServiceAsyncImpl
 import com.openai.services.async.admin.organization.projects.CertificateServiceAsync
@@ -116,6 +118,10 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
         TextWatermarkingServiceAsyncImpl(clientOptions)
     }
 
+    private val apiKeyExpiryPolicy: ApiKeyExpiryPolicyServiceAsync by lazy {
+        ApiKeyExpiryPolicyServiceAsyncImpl(clientOptions)
+    }
+
     override fun withRawResponse(): ProjectServiceAsync.WithRawResponse = withRawResponse
 
     override fun withOptions(modifier: Consumer<ClientOptions.Builder>): ProjectServiceAsync =
@@ -150,6 +156,8 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
     override fun health(): HealthServiceAsync = health
 
     override fun textWatermarking(): TextWatermarkingServiceAsync = textWatermarking
+
+    override fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyServiceAsync = apiKeyExpiryPolicy
 
     override fun create(
         params: ProjectCreateParams,
@@ -263,6 +271,10 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
             TextWatermarkingServiceAsyncImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val apiKeyExpiryPolicy: ApiKeyExpiryPolicyServiceAsync.WithRawResponse by lazy {
+            ApiKeyExpiryPolicyServiceAsyncImpl.WithRawResponseImpl(clientOptions)
+        }
+
         override fun withOptions(
             modifier: Consumer<ClientOptions.Builder>
         ): ProjectServiceAsync.WithRawResponse =
@@ -303,6 +315,9 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
 
         override fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
             textWatermarking
+
+        override fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyServiceAsync.WithRawResponse =
+            apiKeyExpiryPolicy
 
         private val createHandler: Handler<Project> =
             jsonHandler(clientOptions.jsonMapper, Project::class.javaObjectType)
@@ -401,6 +416,13 @@ class ProjectServiceAsyncImpl internal constructor(private val clientOptions: Cl
             params: ProjectUpdateParams,
             requestOptions: RequestOptions,
         ): CompletableFuture<HttpResponseFor<Project>> {
+            val extra = params._additionalBodyProperties()
+            require(
+                (params._accessPrograms().isMissing() && "access_programs" !in extra) ||
+                    (params._externalKeyId().isMissing() && "external_key_id" !in extra)
+            ) {
+                "Send access_programs and external_key_id in separate requests."
+            }
             // We check here instead of in the params builder because this can be specified
             // positionally or in the params class.
             checkRequired("projectId", params.projectId().getOrNull())

@@ -8,6 +8,7 @@ import com.openai.core.Page
 import com.openai.core.checkRequired
 import com.openai.services.blocking.ModelService
 import java.util.Objects
+import kotlin.jvm.optionals.getOrNull
 
 /** @see ModelService.list */
 class ModelListPage
@@ -32,14 +33,46 @@ private constructor(
 
     fun _object_() = response._object_()
 
+    /** @see ModelListPageResponse.firstId */
+    fun firstId() = response.firstId()
+
+    fun firstIdOrThrow(): String =
+        firstId().orElseGet { response._firstId().getRequired("first_id") }
+
+    fun _firstId() = response._firstId()
+
+    /** @see ModelListPageResponse.hasMore */
+    fun hasMore() = response.hasMore()
+
+    fun hasMoreOrThrow(): Boolean =
+        hasMore().orElseGet { response._hasMore().getRequired("has_more") }
+
+    fun _hasMore() = response._hasMore()
+
+    /** @see ModelListPageResponse.lastId */
+    fun lastId() = response.lastId()
+
+    fun lastIdOrThrow(): String = lastId().orElseGet { response._lastId().getRequired("last_id") }
+
+    fun _lastId() = response._lastId()
+
     override fun items(): List<Model> = data().orElseGet { emptyList() }
 
-    override fun hasNextPage(): Boolean = false
+    override fun hasNextPage(): Boolean =
+        hasMore().orElse(true) && items().isNotEmpty() && lastId().isPresent
 
-    fun nextPageParams(): ModelListParams =
-        throw IllegalStateException("Cannot construct next page params")
+    fun nextPageParams(): ModelListParams {
+        val nextCursor =
+            lastId().getOrNull() ?: throw IllegalStateException("Cannot construct next page params")
+        return params.toBuilder().removeAdditionalQueryParams("after").after(nextCursor).build()
+    }
 
-    override fun nextPage(): ModelListPage = service.list(nextPageParams())
+    override fun nextPage(): ModelListPage =
+        service.list(nextPageParams()).also { page ->
+            check(page.hasMore().isPresent) {
+                "Models pagination became unavailable during continuation. Restart the listing."
+            }
+        }
 
     fun autoPager(): AutoPager<Model> = AutoPager.from(this)
 

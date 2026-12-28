@@ -40,6 +40,7 @@ import com.openai.models.beta.agents.EnvironmentParam
 import com.openai.models.beta.agents.HostedEnvironmentFileParam
 import com.openai.models.beta.agents.HostedPluginParam
 import com.openai.models.beta.agents.HostedSkillParam
+import com.openai.models.beta.agents.InputContentParam
 import com.openai.models.beta.agents.MultiAgentConfigParam
 import com.openai.models.beta.agents.SetupCommandParam
 import java.util.Collections
@@ -507,6 +508,14 @@ private constructor(
 
         /** Alias for calling [input] with `Input.ofString(string)`. */
         fun input(string: String) = apply { body.input(string) }
+
+        /**
+         * Alias for calling [input] with
+         * `Input.ofCreateSessionItemParams(createSessionItemParams)`.
+         */
+        fun inputOfCreateSessionItemParams(
+            createSessionItemParams: List<Input.CreateSessionItemParam>
+        ) = apply { body.inputOfCreateSessionItemParams(createSessionItemParams) }
 
         /**
          * Alias for calling [input] with
@@ -1501,6 +1510,14 @@ private constructor(
 
             /** Alias for calling [input] with `Input.ofString(string)`. */
             fun input(string: String) = input(Input.ofString(string))
+
+            /**
+             * Alias for calling [input] with
+             * `Input.ofCreateSessionItemParams(createSessionItemParams)`.
+             */
+            fun inputOfCreateSessionItemParams(
+                createSessionItemParams: List<Input.CreateSessionItemParam>
+            ) = input(Input.ofCreateSessionItemParams(createSessionItemParams))
 
             /**
              * Alias for calling [input] with
@@ -6461,25 +6478,33 @@ private constructor(
     class Input
     private constructor(
         private val string: String? = null,
-        private val agentSessionInputMessageParams: List<AgentSessionInputMessageParam>? = null,
+        private val createSessionItemParams: List<CreateSessionItemParam>? = null,
         private val _json: JsonValue? = null,
     ) {
 
+        fun agentSessionInputMessageParams(): Optional<List<AgentSessionInputMessageParam>> =
+            Optional.ofNullable(createSessionItemParams?.let { releasedMessages(it) })
+
+        fun isAgentSessionInputMessageParams(): Boolean = agentSessionInputMessageParams().isPresent
+
+        fun asAgentSessionInputMessageParams(): List<AgentSessionInputMessageParam> =
+            agentSessionInputMessageParams()
+                .orElse(null)
+                .getOrThrow("agentSessionInputMessageParams")
+
         fun string(): Optional<String> = Optional.ofNullable(string)
 
-        /** A user message submitted to a session. */
-        fun agentSessionInputMessageParams(): Optional<List<AgentSessionInputMessageParam>> =
-            Optional.ofNullable(agentSessionInputMessageParams)
+        fun createSessionItemParams(): Optional<List<CreateSessionItemParam>> =
+            Optional.ofNullable(createSessionItemParams)
 
         fun isString(): Boolean = string != null
 
-        fun isAgentSessionInputMessageParams(): Boolean = agentSessionInputMessageParams != null
+        fun isCreateSessionItemParams(): Boolean = createSessionItemParams != null
 
         fun asString(): String = string.getOrThrow("string")
 
-        /** A user message submitted to a session. */
-        fun asAgentSessionInputMessageParams(): List<AgentSessionInputMessageParam> =
-            agentSessionInputMessageParams.getOrThrow("agentSessionInputMessageParams")
+        fun asCreateSessionItemParams(): List<CreateSessionItemParam> =
+            createSessionItemParams.getOrThrow("createSessionItemParams")
 
         fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
 
@@ -6515,8 +6540,8 @@ private constructor(
         fun <T> accept(visitor: Visitor<T>): T =
             when {
                 string != null -> visitor.visitString(string)
-                agentSessionInputMessageParams != null ->
-                    visitor.visitAgentSessionInputMessageParams(agentSessionInputMessageParams)
+                createSessionItemParams != null ->
+                    visitor.visitCreateSessionItemParams(createSessionItemParams)
                 else -> visitor.unknown(_json)
             }
 
@@ -6540,10 +6565,10 @@ private constructor(
                 object : Visitor<Unit> {
                     override fun visitString(string: String) {}
 
-                    override fun visitAgentSessionInputMessageParams(
-                        agentSessionInputMessageParams: List<AgentSessionInputMessageParam>
+                    override fun visitCreateSessionItemParams(
+                        createSessionItemParams: List<CreateSessionItemParam>
                     ) {
-                        agentSessionInputMessageParams.forEach { it.validate() }
+                        createSessionItemParams.forEach { it.validate() }
                     }
                 }
             )
@@ -6570,9 +6595,9 @@ private constructor(
                 object : Visitor<Int> {
                     override fun visitString(string: String) = 1
 
-                    override fun visitAgentSessionInputMessageParams(
-                        agentSessionInputMessageParams: List<AgentSessionInputMessageParam>
-                    ) = agentSessionInputMessageParams.sumOf { it.validity().toInt() }
+                    override fun visitCreateSessionItemParams(
+                        createSessionItemParams: List<CreateSessionItemParam>
+                    ) = createSessionItemParams.sumOf { it.validity().toInt() }
 
                     override fun unknown(json: JsonValue?) = 0
                 }
@@ -6585,32 +6610,62 @@ private constructor(
 
             return other is Input &&
                 string == other.string &&
-                agentSessionInputMessageParams == other.agentSessionInputMessageParams &&
-                (string != null || agentSessionInputMessageParams != null || _json == other._json)
+                createSessionItemParams == other.createSessionItemParams &&
+                (string != null || createSessionItemParams != null || _json == other._json)
         }
 
         override fun hashCode(): Int =
-            if (string == null && agentSessionInputMessageParams == null) Objects.hash(_json)
-            else Objects.hash(string, agentSessionInputMessageParams)
+            if (string == null && createSessionItemParams == null) Objects.hash(_json)
+            else Objects.hash(string, createSessionItemParams)
 
         override fun toString(): String =
             when {
                 string != null -> "Input{string=$string}"
-                agentSessionInputMessageParams != null ->
-                    "Input{agentSessionInputMessageParams=$agentSessionInputMessageParams}"
+                createSessionItemParams != null ->
+                    "Input{createSessionItemParams=$createSessionItemParams}"
                 _json != null -> "Input{_unknown=$_json}"
                 else -> throw IllegalStateException("Invalid Input")
             }
 
         companion object {
 
-            @JvmStatic fun ofString(string: String) = Input(string = string)
-
-            /** A user message submitted to a session. */
             @JvmStatic
             fun ofAgentSessionInputMessageParams(
                 agentSessionInputMessageParams: List<AgentSessionInputMessageParam>
-            ) = Input(agentSessionInputMessageParams = agentSessionInputMessageParams.toImmutable())
+            ) =
+                ofCreateSessionItemParams(
+                    agentSessionInputMessageParams.map {
+                        CreateSessionItemParam.ofSessionMessageParamUser(
+                            checkNotNull(
+                                JsonValue.from(it)
+                                    .convert(
+                                        CreateSessionItemParam.SessionMessageParamUser::class.java
+                                    )
+                            )
+                        )
+                    }
+                )
+
+            // Never project just the user messages out of a mixed history.
+            private fun releasedMessages(
+                items: List<CreateSessionItemParam>
+            ): List<AgentSessionInputMessageParam>? =
+                items
+                    .map { item ->
+                        val user = item.sessionMessageParamUser().orElse(null) ?: return null
+                        if (user._content().asKnown().orElse(null)?.isUserContentParts() != true)
+                            return null
+                        checkNotNull(
+                            JsonValue.from(user).convert(AgentSessionInputMessageParam::class.java)
+                        )
+                    }
+                    .toImmutable()
+
+            @JvmStatic fun ofString(string: String) = Input(string = string)
+
+            @JvmStatic
+            fun ofCreateSessionItemParams(createSessionItemParams: List<CreateSessionItemParam>) =
+                Input(createSessionItemParams = createSessionItemParams.toImmutable())
         }
 
         /** An interface that defines how to map each variant of [Input] to a value of type [T]. */
@@ -6618,10 +6673,18 @@ private constructor(
 
             fun visitString(string: String): T = unknown(JsonValue.from(string))
 
-            /** A user message submitted to a session. */
             fun visitAgentSessionInputMessageParams(
                 agentSessionInputMessageParams: List<AgentSessionInputMessageParam>
             ): T = unknown(JsonValue.from(agentSessionInputMessageParams))
+
+            fun visitCreateSessionItemParams(
+                createSessionItemParams: List<CreateSessionItemParam>
+            ): T {
+                val messages =
+                    releasedMessages(createSessionItemParams)
+                        ?: return unknown(JsonValue.from(createSessionItemParams))
+                return visitAgentSessionInputMessageParams(messages)
+            }
 
             /**
              * Maps an unknown variant of [Input] to a value of type [T].
@@ -6650,11 +6713,8 @@ private constructor(
                             tryDeserialize(node, String::class.javaObjectType)?.let {
                                 Input(string = it, _json = json)
                             },
-                            tryDeserialize(
-                                    node,
-                                    jacksonTypeRef<List<AgentSessionInputMessageParam>>(),
-                                )
-                                ?.let { Input(agentSessionInputMessageParams = it, _json = json) },
+                            tryDeserialize(node, jacksonTypeRef<List<CreateSessionItemParam>>())
+                                ?.let { Input(createSessionItemParams = it, _json = json) },
                         )
                         .filterNotNull()
                         .allMaxBy { it.validity() }
@@ -6681,11 +6741,4104 @@ private constructor(
             ) {
                 when {
                     value.string != null -> generator.writeObject(value.string)
-                    value.agentSessionInputMessageParams != null ->
-                        generator.writeObject(value.agentSessionInputMessageParams)
+                    value.createSessionItemParams != null ->
+                        generator.writeObject(value.createSessionItemParams)
                     value._json != null -> generator.writeObject(value._json)
                     else -> throw IllegalStateException("Invalid Input")
                 }
+            }
+        }
+
+        /** A user message with text or structured content. */
+        @JsonDeserialize(using = CreateSessionItemParam.Deserializer::class)
+        @JsonSerialize(using = CreateSessionItemParam.Serializer::class)
+        class CreateSessionItemParam
+        private constructor(
+            private val sessionMessageParamUser: SessionMessageParamUser? = null,
+            private val sessionMessageParamDeveloper: SessionMessageParamDeveloper? = null,
+            private val sessionMessageParamAssistant: SessionMessageParamAssistant? = null,
+            private val functionCall: FunctionCall? = null,
+            private val functionCallOutput: FunctionCallOutput? = null,
+            private val _json: JsonValue? = null,
+        ) {
+
+            /** A user message with text or structured content. */
+            fun sessionMessageParamUser(): Optional<SessionMessageParamUser> =
+                Optional.ofNullable(sessionMessageParamUser)
+
+            fun sessionMessageParamDeveloper(): Optional<SessionMessageParamDeveloper> =
+                Optional.ofNullable(sessionMessageParamDeveloper)
+
+            fun sessionMessageParamAssistant(): Optional<SessionMessageParamAssistant> =
+                Optional.ofNullable(sessionMessageParamAssistant)
+
+            /**
+             * A historical call. If a result is supplied, it must follow the call and use its ID.
+             */
+            fun functionCall(): Optional<FunctionCall> = Optional.ofNullable(functionCall)
+
+            fun functionCallOutput(): Optional<FunctionCallOutput> =
+                Optional.ofNullable(functionCallOutput)
+
+            fun isSessionMessageParamUser(): Boolean = sessionMessageParamUser != null
+
+            fun isSessionMessageParamDeveloper(): Boolean = sessionMessageParamDeveloper != null
+
+            fun isSessionMessageParamAssistant(): Boolean = sessionMessageParamAssistant != null
+
+            fun isFunctionCall(): Boolean = functionCall != null
+
+            fun isFunctionCallOutput(): Boolean = functionCallOutput != null
+
+            /** A user message with text or structured content. */
+            fun asSessionMessageParamUser(): SessionMessageParamUser =
+                sessionMessageParamUser.getOrThrow("sessionMessageParamUser")
+
+            fun asSessionMessageParamDeveloper(): SessionMessageParamDeveloper =
+                sessionMessageParamDeveloper.getOrThrow("sessionMessageParamDeveloper")
+
+            fun asSessionMessageParamAssistant(): SessionMessageParamAssistant =
+                sessionMessageParamAssistant.getOrThrow("sessionMessageParamAssistant")
+
+            /**
+             * A historical call. If a result is supplied, it must follow the call and use its ID.
+             */
+            fun asFunctionCall(): FunctionCall = functionCall.getOrThrow("functionCall")
+
+            fun asFunctionCallOutput(): FunctionCallOutput =
+                functionCallOutput.getOrThrow("functionCallOutput")
+
+            fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+            /**
+             * Maps this instance's current variant to a value of type [T] using the given
+             * [visitor].
+             *
+             * Note that this method is _not_ forwards compatible with new variants from the API,
+             * unless [visitor] overrides [Visitor.unknown]. To handle variants not known to this
+             * version of the SDK gracefully, consider overriding [Visitor.unknown]:
+             * ```java
+             * import com.openai.core.JsonValue;
+             * import java.util.Optional;
+             *
+             * Optional<String> result = createSessionItemParam.accept(new CreateSessionItemParam.Visitor<Optional<String>>() {
+             *     @Override
+             *     public Optional<String> visitSessionMessageParamUser(SessionMessageParamUser sessionMessageParamUser) {
+             *         return Optional.of(sessionMessageParamUser.toString());
+             *     }
+             *
+             *     // ...
+             *
+             *     @Override
+             *     public Optional<String> unknown(JsonValue json) {
+             *         // Or inspect the `json`.
+             *         return Optional.empty();
+             *     }
+             * });
+             * ```
+             *
+             * @throws OpenAIInvalidDataException if [Visitor.unknown] is not overridden in
+             *   [visitor] and the current variant is unknown.
+             */
+            fun <T> accept(visitor: Visitor<T>): T =
+                when {
+                    sessionMessageParamUser != null ->
+                        visitor.visitSessionMessageParamUser(sessionMessageParamUser)
+                    sessionMessageParamDeveloper != null ->
+                        visitor.visitSessionMessageParamDeveloper(sessionMessageParamDeveloper)
+                    sessionMessageParamAssistant != null ->
+                        visitor.visitSessionMessageParamAssistant(sessionMessageParamAssistant)
+                    functionCall != null -> visitor.visitFunctionCall(functionCall)
+                    functionCallOutput != null ->
+                        visitor.visitFunctionCallOutput(functionCallOutput)
+                    else -> visitor.unknown(_json)
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): CreateSessionItemParam = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                when {
+                    sessionMessageParamUser != null -> sessionMessageParamUser.validate()
+                    sessionMessageParamDeveloper != null -> sessionMessageParamDeveloper.validate()
+                    sessionMessageParamAssistant != null -> sessionMessageParamAssistant.validate()
+                    functionCall != null -> functionCall.validate()
+                    functionCallOutput != null -> functionCallOutput.validate()
+                    else -> throw OpenAIInvalidDataException("Unknown CreateSessionItemParam")
+                }
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                when {
+                    sessionMessageParamUser != null -> sessionMessageParamUser.validity()
+                    sessionMessageParamDeveloper != null -> sessionMessageParamDeveloper.validity()
+                    sessionMessageParamAssistant != null -> sessionMessageParamAssistant.validity()
+                    functionCall != null -> functionCall.validity()
+                    functionCallOutput != null -> functionCallOutput.validity()
+                    else -> 0
+                }
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is CreateSessionItemParam &&
+                    sessionMessageParamUser == other.sessionMessageParamUser &&
+                    sessionMessageParamDeveloper == other.sessionMessageParamDeveloper &&
+                    sessionMessageParamAssistant == other.sessionMessageParamAssistant &&
+                    functionCall == other.functionCall &&
+                    functionCallOutput == other.functionCallOutput &&
+                    (sessionMessageParamUser != null ||
+                        sessionMessageParamDeveloper != null ||
+                        sessionMessageParamAssistant != null ||
+                        functionCall != null ||
+                        functionCallOutput != null ||
+                        _json == other._json)
+            }
+
+            override fun hashCode(): Int =
+                if (
+                    sessionMessageParamUser == null &&
+                        sessionMessageParamDeveloper == null &&
+                        sessionMessageParamAssistant == null &&
+                        functionCall == null &&
+                        functionCallOutput == null
+                )
+                    Objects.hash(_json)
+                else
+                    Objects.hash(
+                        sessionMessageParamUser,
+                        sessionMessageParamDeveloper,
+                        sessionMessageParamAssistant,
+                        functionCall,
+                        functionCallOutput,
+                    )
+
+            override fun toString(): String =
+                when {
+                    sessionMessageParamUser != null ->
+                        "CreateSessionItemParam{sessionMessageParamUser=$sessionMessageParamUser}"
+                    sessionMessageParamDeveloper != null ->
+                        "CreateSessionItemParam{sessionMessageParamDeveloper=$sessionMessageParamDeveloper}"
+                    sessionMessageParamAssistant != null ->
+                        "CreateSessionItemParam{sessionMessageParamAssistant=$sessionMessageParamAssistant}"
+                    functionCall != null -> "CreateSessionItemParam{functionCall=$functionCall}"
+                    functionCallOutput != null ->
+                        "CreateSessionItemParam{functionCallOutput=$functionCallOutput}"
+                    _json != null -> "CreateSessionItemParam{_unknown=$_json}"
+                    else -> throw IllegalStateException("Invalid CreateSessionItemParam")
+                }
+
+            companion object {
+
+                /** A user message with text or structured content. */
+                @JvmStatic
+                fun ofSessionMessageParamUser(sessionMessageParamUser: SessionMessageParamUser) =
+                    CreateSessionItemParam(sessionMessageParamUser = sessionMessageParamUser)
+
+                @JvmStatic
+                fun ofSessionMessageParamDeveloper(
+                    sessionMessageParamDeveloper: SessionMessageParamDeveloper
+                ) =
+                    CreateSessionItemParam(
+                        sessionMessageParamDeveloper = sessionMessageParamDeveloper
+                    )
+
+                @JvmStatic
+                fun ofSessionMessageParamAssistant(
+                    sessionMessageParamAssistant: SessionMessageParamAssistant
+                ) =
+                    CreateSessionItemParam(
+                        sessionMessageParamAssistant = sessionMessageParamAssistant
+                    )
+
+                /**
+                 * A historical call. If a result is supplied, it must follow the call and use its
+                 * ID.
+                 */
+                @JvmStatic
+                fun ofFunctionCall(functionCall: FunctionCall) =
+                    CreateSessionItemParam(functionCall = functionCall)
+
+                @JvmStatic
+                fun ofFunctionCallOutput(functionCallOutput: FunctionCallOutput) =
+                    CreateSessionItemParam(functionCallOutput = functionCallOutput)
+            }
+
+            /**
+             * An interface that defines how to map each variant of [CreateSessionItemParam] to a
+             * value of type [T].
+             */
+            interface Visitor<out T> {
+
+                /** A user message with text or structured content. */
+                fun visitSessionMessageParamUser(
+                    sessionMessageParamUser: SessionMessageParamUser
+                ): T = unknown(JsonValue.from(sessionMessageParamUser))
+
+                fun visitSessionMessageParamDeveloper(
+                    sessionMessageParamDeveloper: SessionMessageParamDeveloper
+                ): T = unknown(JsonValue.from(sessionMessageParamDeveloper))
+
+                fun visitSessionMessageParamAssistant(
+                    sessionMessageParamAssistant: SessionMessageParamAssistant
+                ): T = unknown(JsonValue.from(sessionMessageParamAssistant))
+
+                /**
+                 * A historical call. If a result is supplied, it must follow the call and use its
+                 * ID.
+                 */
+                fun visitFunctionCall(functionCall: FunctionCall): T =
+                    unknown(JsonValue.from(functionCall))
+
+                fun visitFunctionCallOutput(functionCallOutput: FunctionCallOutput): T =
+                    unknown(JsonValue.from(functionCallOutput))
+
+                /**
+                 * Maps an unknown variant of [CreateSessionItemParam] to a value of type [T].
+                 *
+                 * An instance of [CreateSessionItemParam] can contain an unknown variant if it was
+                 * deserialized from data that doesn't match any known variant. For example, if the
+                 * SDK is on an older version than the API, then the API may respond with new
+                 * variants that the SDK is unaware of.
+                 *
+                 * Unhandled known JSON variants reach this method as JSON values.
+                 *
+                 * @throws OpenAIInvalidDataException in the default implementation.
+                 */
+                fun unknown(json: JsonValue?): T {
+                    throw OpenAIInvalidDataException("Unknown CreateSessionItemParam")
+                }
+            }
+
+            internal class Deserializer :
+                BaseDeserializer<CreateSessionItemParam>(CreateSessionItemParam::class) {
+
+                override fun ObjectCodec.deserialize(node: JsonNode): CreateSessionItemParam {
+                    val json = JsonValue.fromJsonNode(node)
+
+                    val bestMatches =
+                        sequenceOf(
+                                tryDeserialize(node, SessionMessageParamUser::class.javaObjectType)
+                                    ?.let {
+                                        CreateSessionItemParam(
+                                            sessionMessageParamUser = it,
+                                            _json = json,
+                                        )
+                                    },
+                                tryDeserialize(
+                                        node,
+                                        SessionMessageParamDeveloper::class.javaObjectType,
+                                    )
+                                    ?.let {
+                                        CreateSessionItemParam(
+                                            sessionMessageParamDeveloper = it,
+                                            _json = json,
+                                        )
+                                    },
+                                tryDeserialize(
+                                        node,
+                                        SessionMessageParamAssistant::class.javaObjectType,
+                                    )
+                                    ?.let {
+                                        CreateSessionItemParam(
+                                            sessionMessageParamAssistant = it,
+                                            _json = json,
+                                        )
+                                    },
+                                tryDeserialize(node, FunctionCall::class.javaObjectType)?.let {
+                                    CreateSessionItemParam(functionCall = it, _json = json)
+                                },
+                                tryDeserialize(node, FunctionCallOutput::class.javaObjectType)
+                                    ?.let {
+                                        CreateSessionItemParam(
+                                            functionCallOutput = it,
+                                            _json = json,
+                                        )
+                                    },
+                            )
+                            .filterNotNull()
+                            .allMaxBy { it.validity() }
+                            .toList()
+                    return when (bestMatches.size) {
+                        // This can happen if what we're deserializing is completely incompatible
+                        // with all the possible variants (e.g. deserializing from boolean).
+                        0 -> CreateSessionItemParam(_json = json)
+                        1 -> bestMatches.single()
+                        // If there's more than one match with the highest validity, then use the
+                        // first completely valid match, or simply the first match if none are
+                        // completely valid.
+                        else -> bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                    }
+                }
+            }
+
+            internal class Serializer :
+                BaseSerializer<CreateSessionItemParam>(CreateSessionItemParam::class) {
+
+                override fun serialize(
+                    value: CreateSessionItemParam,
+                    generator: JsonGenerator,
+                    provider: SerializerProvider,
+                ) {
+                    when {
+                        value.sessionMessageParamUser != null ->
+                            generator.writeObject(value.sessionMessageParamUser)
+                        value.sessionMessageParamDeveloper != null ->
+                            generator.writeObject(value.sessionMessageParamDeveloper)
+                        value.sessionMessageParamAssistant != null ->
+                            generator.writeObject(value.sessionMessageParamAssistant)
+                        value.functionCall != null -> generator.writeObject(value.functionCall)
+                        value.functionCallOutput != null ->
+                            generator.writeObject(value.functionCallOutput)
+                        value._json != null -> generator.writeObject(value._json)
+                        else -> throw IllegalStateException("Invalid CreateSessionItemParam")
+                    }
+                }
+            }
+
+            /** A user message with text or structured content. */
+            class SessionMessageParamUser
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val content: JsonField<Content>,
+                private val role: JsonValue,
+                private val type: JsonField<Type>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("content")
+                    @ExcludeMissing
+                    content: JsonField<Content> = JsonMissing.of(),
+                    @JsonProperty("role") @ExcludeMissing role: JsonValue = JsonMissing.of(),
+                    @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+                ) : this(content, role, type, mutableMapOf())
+
+                /**
+                 * The content of the message. The schema requires this property. Returns empty if
+                 * the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun content(): java.util.Optional<Content> = content.getOptional("content")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun contentOrThrow(): Content = content.getRequired("content")
+
+                /**
+                 * The type of the object. Always `user`. The schema requires this property. Returns
+                 * empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun role(): java.util.Optional<JsonValue> {
+                    val raw = role
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("user")) ->
+                            throw OpenAIInvalidDataException("`role` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun roleOrThrow(): JsonValue = role().orElseGet { role.getRequired("role") }
+
+                @JsonProperty("role") @ExcludeMissing fun _role(): JsonField<JsonValue> = role
+
+                /**
+                 * The type of a message item. Returns empty if the JSON property is missing or
+                 * null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun type(): java.util.Optional<JsonValue> {
+                    val raw = JsonValue.from(type)
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("message")) ->
+                            throw OpenAIInvalidDataException("`type` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun typeOrThrow(): JsonValue =
+                    type().orElseGet { JsonValue.from(type).getRequired("type") }
+
+                @JsonProperty("type")
+                @ExcludeMissing
+                fun _type(): JsonField<JsonValue> = JsonValue.from(type)
+
+                /**
+                 * Returns the raw JSON value of [content].
+                 *
+                 * Unlike [content], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("content")
+                @ExcludeMissing
+                fun _content(): JsonField<Content> = content
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "content" to this.content,
+                        "role" to this.role,
+                        "type" to this.type,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of
+                     * [SessionMessageParamUser].
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .content()
+                     * ```
+                     */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [SessionMessageParamUser]. */
+                class Builder internal constructor() {
+
+                    private var content: JsonField<Content>? = null
+                    private var role: JsonValue = JsonValue.from("user")
+                    private var type: JsonField<Type> = JsonField.of(Type.MESSAGE)
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(sessionMessageParamUser: SessionMessageParamUser) = apply {
+                        content = sessionMessageParamUser.content
+                        role = sessionMessageParamUser.role
+                        type = sessionMessageParamUser.type
+                        additionalProperties =
+                            sessionMessageParamUser.additionalProperties.toMutableMap()
+                    }
+
+                    /** The content of the message. */
+                    fun content(content: Content) = content(JsonField.of(content))
+
+                    /**
+                     * Sets [Builder.content] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.content] with a well-typed [Content] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun content(content: JsonField<Content>) = apply { this.content = content }
+
+                    /** Alias for calling [content] with `Content.ofString(string)`. */
+                    fun content(string: String) = content(Content.ofString(string))
+
+                    /**
+                     * Alias for calling [content] with
+                     * `Content.ofUserContentParts(userContentParts)`.
+                     */
+                    fun contentOfUserContentParts(userContentParts: List<InputContentParam>) =
+                        content(Content.ofUserContentParts(userContentParts))
+
+                    /**
+                     * Sets the field to an arbitrary JSON value.
+                     *
+                     * It is usually unnecessary to call this method because the field defaults to
+                     * the following:
+                     * ```java
+                     * JsonValue.from("user")
+                     * ```
+                     *
+                     * This method is primarily for setting the field to an undocumented or not yet
+                     * supported value.
+                     */
+                    fun role(role: JsonValue) = apply { this.role = role }
+
+                    /** The type of a message item. */
+                    fun type(type: Type) = type(JsonField.of(type))
+
+                    /**
+                     * Sets [Builder.type] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.type] with a well-typed [Type] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun type(type: JsonField<Type>) = apply { this.type = type }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [SessionMessageParamUser].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .content()
+                     * ```
+                     *
+                     * @throws IllegalStateException if any required field is unset.
+                     */
+                    fun build(): SessionMessageParamUser =
+                        SessionMessageParamUser(
+                            checkRequired("content", content),
+                            role,
+                            type,
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): SessionMessageParamUser = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    contentOrThrow().validate()
+                    roleOrThrow()
+                    type()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (content.asKnown().getOrNull()?.validity() ?: 0) +
+                        role.let { if (it == JsonValue.from("user")) 1 else 0 } +
+                        (type.asKnown().getOrNull()?.validity() ?: 0)
+
+                /** The content of the message. */
+                @JsonDeserialize(using = Content.Deserializer::class)
+                @JsonSerialize(using = Content.Serializer::class)
+                class Content
+                private constructor(
+                    private val string: String? = null,
+                    private val userContentParts: List<InputContentParam>? = null,
+                    private val _json: JsonValue? = null,
+                ) {
+
+                    fun string(): Optional<String> = Optional.ofNullable(string)
+
+                    /** The content of the message. */
+                    fun userContentParts(): Optional<List<InputContentParam>> =
+                        Optional.ofNullable(userContentParts)
+
+                    fun isString(): Boolean = string != null
+
+                    fun isUserContentParts(): Boolean = userContentParts != null
+
+                    fun asString(): String = string.getOrThrow("string")
+
+                    /** The content of the message. */
+                    fun asUserContentParts(): List<InputContentParam> =
+                        userContentParts.getOrThrow("userContentParts")
+
+                    fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+                    /**
+                     * Maps this instance's current variant to a value of type [T] using the given
+                     * [visitor].
+                     *
+                     * Note that this method is _not_ forwards compatible with new variants from the
+                     * API, unless [visitor] overrides [Visitor.unknown]. To handle variants not
+                     * known to this version of the SDK gracefully, consider overriding
+                     * [Visitor.unknown]:
+                     * ```java
+                     * import com.openai.core.JsonValue;
+                     * import java.util.Optional;
+                     *
+                     * Optional<String> result = content.accept(new Content.Visitor<Optional<String>>() {
+                     *     @Override
+                     *     public Optional<String> visitString(String string) {
+                     *         return Optional.of(string.toString());
+                     *     }
+                     *
+                     *     // ...
+                     *
+                     *     @Override
+                     *     public Optional<String> unknown(JsonValue json) {
+                     *         // Or inspect the `json`.
+                     *         return Optional.empty();
+                     *     }
+                     * });
+                     * ```
+                     *
+                     * @throws OpenAIInvalidDataException if [Visitor.unknown] is not overridden in
+                     *   [visitor] and the current variant is unknown.
+                     */
+                    fun <T> accept(visitor: Visitor<T>): T =
+                        when {
+                            string != null -> visitor.visitString(string)
+                            userContentParts != null ->
+                                visitor.visitUserContentParts(userContentParts)
+                            else -> visitor.unknown(_json)
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Content = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        accept(
+                            object : Visitor<Unit> {
+                                override fun visitString(string: String) {}
+
+                                override fun visitUserContentParts(
+                                    userContentParts: List<InputContentParam>
+                                ) {
+                                    userContentParts.forEach { it.validate() }
+                                }
+                            }
+                        )
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        accept(
+                            object : Visitor<Int> {
+                                override fun visitString(string: String) = 1
+
+                                override fun visitUserContentParts(
+                                    userContentParts: List<InputContentParam>
+                                ) = userContentParts.sumOf { it.validity().toInt() }
+
+                                override fun unknown(json: JsonValue?) = 0
+                            }
+                        )
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Content &&
+                            string == other.string &&
+                            userContentParts == other.userContentParts &&
+                            (string != null || userContentParts != null || _json == other._json)
+                    }
+
+                    override fun hashCode(): Int =
+                        if (string == null && userContentParts == null) Objects.hash(_json)
+                        else Objects.hash(string, userContentParts)
+
+                    override fun toString(): String =
+                        when {
+                            string != null -> "Content{string=$string}"
+                            userContentParts != null ->
+                                "Content{userContentParts=$userContentParts}"
+                            _json != null -> "Content{_unknown=$_json}"
+                            else -> throw IllegalStateException("Invalid Content")
+                        }
+
+                    companion object {
+
+                        @JvmStatic fun ofString(string: String) = Content(string = string)
+
+                        /** The content of the message. */
+                        @JvmStatic
+                        fun ofUserContentParts(userContentParts: List<InputContentParam>) =
+                            Content(userContentParts = userContentParts.toImmutable())
+                    }
+
+                    /**
+                     * An interface that defines how to map each variant of [Content] to a value of
+                     * type [T].
+                     */
+                    interface Visitor<out T> {
+
+                        fun visitString(string: String): T = unknown(JsonValue.from(string))
+
+                        /** The content of the message. */
+                        fun visitUserContentParts(userContentParts: List<InputContentParam>): T =
+                            unknown(JsonValue.from(userContentParts))
+
+                        /**
+                         * Maps an unknown variant of [Content] to a value of type [T].
+                         *
+                         * An instance of [Content] can contain an unknown variant if it was
+                         * deserialized from data that doesn't match any known variant. For example,
+                         * if the SDK is on an older version than the API, then the API may respond
+                         * with new variants that the SDK is unaware of.
+                         *
+                         * Unhandled known JSON variants reach this method as JSON values.
+                         *
+                         * @throws OpenAIInvalidDataException in the default implementation.
+                         */
+                        fun unknown(json: JsonValue?): T {
+                            throw OpenAIInvalidDataException("Unknown Content")
+                        }
+                    }
+
+                    internal class Deserializer : BaseDeserializer<Content>(Content::class) {
+
+                        override fun ObjectCodec.deserialize(node: JsonNode): Content {
+                            val json = JsonValue.fromJsonNode(node)
+
+                            val bestMatches =
+                                sequenceOf(
+                                        tryDeserialize(node, String::class.javaObjectType)?.let {
+                                            Content(string = it, _json = json)
+                                        },
+                                        tryDeserialize(
+                                                node,
+                                                jacksonTypeRef<List<InputContentParam>>(),
+                                            )
+                                            ?.let { Content(userContentParts = it, _json = json) },
+                                    )
+                                    .filterNotNull()
+                                    .allMaxBy { it.validity() }
+                                    .toList()
+                            return when (bestMatches.size) {
+                                // This can happen if what we're deserializing is completely
+                                // incompatible with all the possible variants (e.g. deserializing
+                                // from boolean).
+                                0 -> Content(_json = json)
+                                1 -> bestMatches.single()
+                                // If there's more than one match with the highest validity, then
+                                // use the first completely valid match, or simply the first match
+                                // if none are completely valid.
+                                else ->
+                                    bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                            }
+                        }
+                    }
+
+                    internal class Serializer : BaseSerializer<Content>(Content::class) {
+
+                        override fun serialize(
+                            value: Content,
+                            generator: JsonGenerator,
+                            provider: SerializerProvider,
+                        ) {
+                            when {
+                                value.string != null -> generator.writeObject(value.string)
+                                value.userContentParts != null ->
+                                    generator.writeObject(value.userContentParts)
+                                value._json != null -> generator.writeObject(value._json)
+                                else -> throw IllegalStateException("Invalid Content")
+                            }
+                        }
+                    }
+                }
+
+                /** The type of a message item. */
+                class Type @JsonCreator private constructor(private val value: JsonField<String>) :
+                    Enum {
+
+                    /**
+                     * Returns this class instance's raw value.
+                     *
+                     * This is usually only useful if this instance was deserialized from data that
+                     * doesn't match any known member, and you want to know that value. For example,
+                     * if the SDK is on an older version than the API, then the API may respond with
+                     * new members that the SDK is unaware of.
+                     */
+                    @com.fasterxml.jackson.annotation.JsonValue
+                    fun _value(): JsonField<String> = value
+
+                    companion object {
+
+                        @JvmField val MESSAGE = of("message")
+
+                        @JvmStatic fun of(value: String) = Type(JsonField.of(value))
+                    }
+
+                    /** An enum containing [Type]'s known values. */
+                    enum class Known {
+                        MESSAGE
+                    }
+
+                    /**
+                     * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
+                     *
+                     * An instance of [Type] can contain an unknown value in a couple of cases:
+                     * - It was deserialized from data that doesn't match any known member. For
+                     *   example, if the SDK is on an older version than the API, then the API may
+                     *   respond with new members that the SDK is unaware of.
+                     * - It was constructed with an arbitrary value using the [of] method.
+                     */
+                    enum class Value {
+                        MESSAGE,
+                        /**
+                         * An enum member indicating that [Type] was instantiated with an unknown
+                         * value.
+                         */
+                        _UNKNOWN,
+                    }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value, or
+                     * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                     *
+                     * Use the [known] method instead if you're certain the value is always known or
+                     * if you want to throw for the unknown case.
+                     */
+                    fun value(): Value =
+                        when (this) {
+                            MESSAGE -> Value.MESSAGE
+                            else -> Value._UNKNOWN
+                        }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value.
+                     *
+                     * Use the [value] method instead if you're uncertain the value is always known
+                     * and don't want to throw for the unknown case.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                     *   known member.
+                     */
+                    fun known(): Known =
+                        when (this) {
+                            MESSAGE -> Known.MESSAGE
+                            else -> throw OpenAIInvalidDataException("Unknown Type: $value")
+                        }
+
+                    /**
+                     * Returns this class instance's primitive wire representation.
+                     *
+                     * This differs from the [toString] method because that method is primarily for
+                     * debugging and generally doesn't throw.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value does not
+                     *   have the expected primitive type.
+                     */
+                    fun asString(): String =
+                        _value().asString().orElseThrow {
+                            OpenAIInvalidDataException("Value is not a String")
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Type = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        known()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Type && value == other.value
+                    }
+
+                    override fun hashCode() = value.hashCode()
+
+                    override fun toString() = value.toString()
+                }
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is SessionMessageParamUser &&
+                        content == other.content &&
+                        role == other.role &&
+                        type == other.type &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(content, role, type, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "SessionMessageParamUser{content=$content, role=$role, type=$type, additionalProperties=$additionalProperties}"
+            }
+
+            class SessionMessageParamDeveloper
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val content: JsonField<Content>,
+                private val role: JsonValue,
+                private val type: JsonField<Type>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("content")
+                    @ExcludeMissing
+                    content: JsonField<Content> = JsonMissing.of(),
+                    @JsonProperty("role") @ExcludeMissing role: JsonValue = JsonMissing.of(),
+                    @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+                ) : this(content, role, type, mutableMapOf())
+
+                /**
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun content(): java.util.Optional<Content> = content.getOptional("content")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun contentOrThrow(): Content = content.getRequired("content")
+
+                /**
+                 * The type of the object. Always `developer`. The schema requires this property.
+                 * Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun role(): java.util.Optional<JsonValue> {
+                    val raw = role
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("developer")) ->
+                            throw OpenAIInvalidDataException("`role` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun roleOrThrow(): JsonValue = role().orElseGet { role.getRequired("role") }
+
+                @JsonProperty("role") @ExcludeMissing fun _role(): JsonField<JsonValue> = role
+
+                /**
+                 * The type of a message item. Returns empty if the JSON property is missing or
+                 * null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun type(): java.util.Optional<JsonValue> {
+                    val raw = JsonValue.from(type)
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("message")) ->
+                            throw OpenAIInvalidDataException("`type` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun typeOrThrow(): JsonValue =
+                    type().orElseGet { JsonValue.from(type).getRequired("type") }
+
+                @JsonProperty("type")
+                @ExcludeMissing
+                fun _type(): JsonField<JsonValue> = JsonValue.from(type)
+
+                /**
+                 * Returns the raw JSON value of [content].
+                 *
+                 * Unlike [content], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("content")
+                @ExcludeMissing
+                fun _content(): JsonField<Content> = content
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "content" to this.content,
+                        "role" to this.role,
+                        "type" to this.type,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of
+                     * [SessionMessageParamDeveloper].
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .content()
+                     * ```
+                     */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [SessionMessageParamDeveloper]. */
+                class Builder internal constructor() {
+
+                    private var content: JsonField<Content>? = null
+                    private var role: JsonValue = JsonValue.from("developer")
+                    private var type: JsonField<Type> = JsonField.of(Type.MESSAGE)
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(sessionMessageParamDeveloper: SessionMessageParamDeveloper) =
+                        apply {
+                            content = sessionMessageParamDeveloper.content
+                            role = sessionMessageParamDeveloper.role
+                            type = sessionMessageParamDeveloper.type
+                            additionalProperties =
+                                sessionMessageParamDeveloper.additionalProperties.toMutableMap()
+                        }
+
+                    fun content(content: Content) = content(JsonField.of(content))
+
+                    /**
+                     * Sets [Builder.content] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.content] with a well-typed [Content] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun content(content: JsonField<Content>) = apply { this.content = content }
+
+                    /** Alias for calling [content] with `Content.ofString(string)`. */
+                    fun content(string: String) = content(Content.ofString(string))
+
+                    /**
+                     * Alias for calling [content] with `Content.ofInputTextParts(inputTextParts)`.
+                     */
+                    fun contentOfInputTextParts(
+                        inputTextParts: List<Content.SessionInputTextParam>
+                    ) = content(Content.ofInputTextParts(inputTextParts))
+
+                    /**
+                     * Sets the field to an arbitrary JSON value.
+                     *
+                     * It is usually unnecessary to call this method because the field defaults to
+                     * the following:
+                     * ```java
+                     * JsonValue.from("developer")
+                     * ```
+                     *
+                     * This method is primarily for setting the field to an undocumented or not yet
+                     * supported value.
+                     */
+                    fun role(role: JsonValue) = apply { this.role = role }
+
+                    /** The type of a message item. */
+                    fun type(type: Type) = type(JsonField.of(type))
+
+                    /**
+                     * Sets [Builder.type] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.type] with a well-typed [Type] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun type(type: JsonField<Type>) = apply { this.type = type }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [SessionMessageParamDeveloper].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .content()
+                     * ```
+                     *
+                     * @throws IllegalStateException if any required field is unset.
+                     */
+                    fun build(): SessionMessageParamDeveloper =
+                        SessionMessageParamDeveloper(
+                            checkRequired("content", content),
+                            role,
+                            type,
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): SessionMessageParamDeveloper = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    contentOrThrow().validate()
+                    roleOrThrow()
+                    type()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (content.asKnown().getOrNull()?.validity() ?: 0) +
+                        role.let { if (it == JsonValue.from("developer")) 1 else 0 } +
+                        (type.asKnown().getOrNull()?.validity() ?: 0)
+
+                @JsonDeserialize(using = Content.Deserializer::class)
+                @JsonSerialize(using = Content.Serializer::class)
+                class Content
+                private constructor(
+                    private val string: String? = null,
+                    private val inputTextParts: List<SessionInputTextParam>? = null,
+                    private val _json: JsonValue? = null,
+                ) {
+
+                    fun string(): Optional<String> = Optional.ofNullable(string)
+
+                    fun inputTextParts(): Optional<List<SessionInputTextParam>> =
+                        Optional.ofNullable(inputTextParts)
+
+                    fun isString(): Boolean = string != null
+
+                    fun isInputTextParts(): Boolean = inputTextParts != null
+
+                    fun asString(): String = string.getOrThrow("string")
+
+                    fun asInputTextParts(): List<SessionInputTextParam> =
+                        inputTextParts.getOrThrow("inputTextParts")
+
+                    fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+                    /**
+                     * Maps this instance's current variant to a value of type [T] using the given
+                     * [visitor].
+                     *
+                     * Note that this method is _not_ forwards compatible with new variants from the
+                     * API, unless [visitor] overrides [Visitor.unknown]. To handle variants not
+                     * known to this version of the SDK gracefully, consider overriding
+                     * [Visitor.unknown]:
+                     * ```java
+                     * import com.openai.core.JsonValue;
+                     * import java.util.Optional;
+                     *
+                     * Optional<String> result = content.accept(new Content.Visitor<Optional<String>>() {
+                     *     @Override
+                     *     public Optional<String> visitString(String string) {
+                     *         return Optional.of(string.toString());
+                     *     }
+                     *
+                     *     // ...
+                     *
+                     *     @Override
+                     *     public Optional<String> unknown(JsonValue json) {
+                     *         // Or inspect the `json`.
+                     *         return Optional.empty();
+                     *     }
+                     * });
+                     * ```
+                     *
+                     * @throws OpenAIInvalidDataException if [Visitor.unknown] is not overridden in
+                     *   [visitor] and the current variant is unknown.
+                     */
+                    fun <T> accept(visitor: Visitor<T>): T =
+                        when {
+                            string != null -> visitor.visitString(string)
+                            inputTextParts != null -> visitor.visitInputTextParts(inputTextParts)
+                            else -> visitor.unknown(_json)
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Content = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        accept(
+                            object : Visitor<Unit> {
+                                override fun visitString(string: String) {}
+
+                                override fun visitInputTextParts(
+                                    inputTextParts: List<SessionInputTextParam>
+                                ) {
+                                    inputTextParts.forEach { it.validate() }
+                                }
+                            }
+                        )
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        accept(
+                            object : Visitor<Int> {
+                                override fun visitString(string: String) = 1
+
+                                override fun visitInputTextParts(
+                                    inputTextParts: List<SessionInputTextParam>
+                                ) = inputTextParts.sumOf { it.validity().toInt() }
+
+                                override fun unknown(json: JsonValue?) = 0
+                            }
+                        )
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Content &&
+                            string == other.string &&
+                            inputTextParts == other.inputTextParts &&
+                            (string != null || inputTextParts != null || _json == other._json)
+                    }
+
+                    override fun hashCode(): Int =
+                        if (string == null && inputTextParts == null) Objects.hash(_json)
+                        else Objects.hash(string, inputTextParts)
+
+                    override fun toString(): String =
+                        when {
+                            string != null -> "Content{string=$string}"
+                            inputTextParts != null -> "Content{inputTextParts=$inputTextParts}"
+                            _json != null -> "Content{_unknown=$_json}"
+                            else -> throw IllegalStateException("Invalid Content")
+                        }
+
+                    companion object {
+
+                        @JvmStatic fun ofString(string: String) = Content(string = string)
+
+                        @JvmStatic
+                        fun ofInputTextParts(inputTextParts: List<SessionInputTextParam>) =
+                            Content(inputTextParts = inputTextParts.toImmutable())
+                    }
+
+                    /**
+                     * An interface that defines how to map each variant of [Content] to a value of
+                     * type [T].
+                     */
+                    interface Visitor<out T> {
+
+                        fun visitString(string: String): T = unknown(JsonValue.from(string))
+
+                        fun visitInputTextParts(inputTextParts: List<SessionInputTextParam>): T =
+                            unknown(JsonValue.from(inputTextParts))
+
+                        /**
+                         * Maps an unknown variant of [Content] to a value of type [T].
+                         *
+                         * An instance of [Content] can contain an unknown variant if it was
+                         * deserialized from data that doesn't match any known variant. For example,
+                         * if the SDK is on an older version than the API, then the API may respond
+                         * with new variants that the SDK is unaware of.
+                         *
+                         * Unhandled known JSON variants reach this method as JSON values.
+                         *
+                         * @throws OpenAIInvalidDataException in the default implementation.
+                         */
+                        fun unknown(json: JsonValue?): T {
+                            throw OpenAIInvalidDataException("Unknown Content")
+                        }
+                    }
+
+                    internal class Deserializer : BaseDeserializer<Content>(Content::class) {
+
+                        override fun ObjectCodec.deserialize(node: JsonNode): Content {
+                            val json = JsonValue.fromJsonNode(node)
+
+                            val bestMatches =
+                                sequenceOf(
+                                        tryDeserialize(node, String::class.javaObjectType)?.let {
+                                            Content(string = it, _json = json)
+                                        },
+                                        tryDeserialize(
+                                                node,
+                                                jacksonTypeRef<List<SessionInputTextParam>>(),
+                                            )
+                                            ?.let { Content(inputTextParts = it, _json = json) },
+                                    )
+                                    .filterNotNull()
+                                    .allMaxBy { it.validity() }
+                                    .toList()
+                            return when (bestMatches.size) {
+                                // This can happen if what we're deserializing is completely
+                                // incompatible with all the possible variants (e.g. deserializing
+                                // from boolean).
+                                0 -> Content(_json = json)
+                                1 -> bestMatches.single()
+                                // If there's more than one match with the highest validity, then
+                                // use the first completely valid match, or simply the first match
+                                // if none are completely valid.
+                                else ->
+                                    bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                            }
+                        }
+                    }
+
+                    internal class Serializer : BaseSerializer<Content>(Content::class) {
+
+                        override fun serialize(
+                            value: Content,
+                            generator: JsonGenerator,
+                            provider: SerializerProvider,
+                        ) {
+                            when {
+                                value.string != null -> generator.writeObject(value.string)
+                                value.inputTextParts != null ->
+                                    generator.writeObject(value.inputTextParts)
+                                value._json != null -> generator.writeObject(value._json)
+                                else -> throw IllegalStateException("Invalid Content")
+                            }
+                        }
+                    }
+
+                    class SessionInputTextParam
+                    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                    private constructor(
+                        private val text: JsonField<String>,
+                        private val type: JsonValue,
+                        private val additionalProperties: MutableMap<String, JsonValue>,
+                    ) {
+
+                        @JsonCreator
+                        private constructor(
+                            @JsonProperty("text")
+                            @ExcludeMissing
+                            text: JsonField<String> = JsonMissing.of(),
+                            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                        ) : this(text, type, mutableMapOf())
+
+                        /**
+                         * The schema requires this property. Returns empty if the JSON property is
+                         * missing or null.
+                         *
+                         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                         */
+                        fun text(): java.util.Optional<String> = text.getOptional("text")
+
+                        /**
+                         * Returns the value or throws [OpenAIInvalidDataException] if it is
+                         * missing, null, or invalid.
+                         */
+                        fun textOrThrow(): String = text.getRequired("text")
+
+                        /**
+                         * The type of the object. Always `input_text`. The schema requires this
+                         * property. Returns empty if the JSON property is missing or null.
+                         *
+                         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                         */
+                        fun type(): java.util.Optional<JsonValue> {
+                            val raw = type
+                            return when {
+                                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                                !(raw == JsonValue.from("input_text")) ->
+                                    throw OpenAIInvalidDataException("`type` is invalid")
+                                else -> java.util.Optional.of(raw)
+                            }
+                        }
+
+                        /**
+                         * Returns the value or throws [OpenAIInvalidDataException] if it is
+                         * missing, null, or invalid.
+                         */
+                        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+                        @JsonProperty("type")
+                        @ExcludeMissing
+                        fun _type(): JsonField<JsonValue> = type
+
+                        /**
+                         * Returns the raw JSON value of [text].
+                         *
+                         * Unlike [text], this method doesn't throw if the JSON field has an
+                         * unexpected type.
+                         */
+                        @JsonProperty("text") @ExcludeMissing fun _text(): JsonField<String> = text
+
+                        @JsonAnySetter
+                        private fun putAdditionalProperty(key: String, value: JsonValue) {
+                            additionalProperties.put(key, value)
+                        }
+
+                        /**
+                         * Returns an immutable snapshot of all present JSON properties, including
+                         * declared and additional properties.
+                         *
+                         * Keys use their JSON names. Declared properties take precedence over
+                         * additional properties with the same name. Missing properties are omitted,
+                         * while explicit nulls and unrecognized values are preserved.
+                         */
+                        fun _allProperties(): Map<String, JsonValue> =
+                            collectAllProperties(
+                                additionalProperties,
+                                "text" to this.text,
+                                "type" to this.type,
+                            )
+
+                        @JvmSynthetic
+                        internal fun _additionalProperties(): Map<String, JsonValue> =
+                            Collections.unmodifiableMap(additionalProperties)
+
+                        @JsonAnyGetter
+                        @ExcludeMissing
+                        private fun additionalProperties(): Map<String, JsonValue> =
+                            additionalProperties
+
+                        fun toBuilder() = Builder().from(this)
+
+                        companion object {
+
+                            /**
+                             * Returns a mutable builder for constructing an instance of
+                             * [SessionInputTextParam].
+                             *
+                             * The following fields are required:
+                             * ```java
+                             * .text()
+                             * ```
+                             */
+                            @JvmStatic fun builder() = Builder()
+                        }
+
+                        /** A builder for [SessionInputTextParam]. */
+                        class Builder internal constructor() {
+
+                            private var text: JsonField<String>? = null
+                            private var type: JsonValue = JsonValue.from("input_text")
+                            private var additionalProperties: MutableMap<String, JsonValue> =
+                                mutableMapOf()
+
+                            @JvmSynthetic
+                            internal fun from(sessionInputTextParam: SessionInputTextParam) =
+                                apply {
+                                    text = sessionInputTextParam.text
+                                    type = sessionInputTextParam.type
+                                    additionalProperties =
+                                        sessionInputTextParam.additionalProperties.toMutableMap()
+                                }
+
+                            fun text(text: String) = text(JsonField.of(text))
+
+                            /**
+                             * Sets [Builder.text] to an arbitrary JSON value.
+                             *
+                             * You should usually call [Builder.text] with a well-typed [String]
+                             * value instead. This method is primarily for setting the field to an
+                             * undocumented or not yet supported value.
+                             */
+                            fun text(text: JsonField<String>) = apply { this.text = text }
+
+                            /**
+                             * Sets the field to an arbitrary JSON value.
+                             *
+                             * It is usually unnecessary to call this method because the field
+                             * defaults to the following:
+                             * ```java
+                             * JsonValue.from("input_text")
+                             * ```
+                             *
+                             * This method is primarily for setting the field to an undocumented or
+                             * not yet supported value.
+                             */
+                            fun type(type: JsonValue) = apply { this.type = type }
+
+                            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                                apply {
+                                    this.additionalProperties.clear()
+                                    putAllAdditionalProperties(additionalProperties)
+                                }
+
+                            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                                additionalProperties.put(key, value)
+                            }
+
+                            fun putAllAdditionalProperties(
+                                additionalProperties: Map<String, JsonValue>
+                            ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                            fun removeAdditionalProperty(key: String) = apply {
+                                additionalProperties.remove(key)
+                            }
+
+                            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                                keys.forEach(::removeAdditionalProperty)
+                            }
+
+                            /**
+                             * Returns an immutable instance of [SessionInputTextParam].
+                             *
+                             * Further updates to this [Builder] will not mutate the returned
+                             * instance.
+                             *
+                             * The following fields are required:
+                             * ```java
+                             * .text()
+                             * ```
+                             *
+                             * @throws IllegalStateException if any required field is unset.
+                             */
+                            fun build(): SessionInputTextParam =
+                                SessionInputTextParam(
+                                    checkRequired("text", text),
+                                    type,
+                                    additionalProperties.toMutableMap(),
+                                )
+                        }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws OpenAIInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): SessionInputTextParam = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            textOrThrow()
+                            typeOrThrow()
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: OpenAIInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int =
+                            (if (text.asKnown().isPresent) 1 else 0) +
+                                type.let { if (it == JsonValue.from("input_text")) 1 else 0 }
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is SessionInputTextParam &&
+                                text == other.text &&
+                                type == other.type &&
+                                additionalProperties == other.additionalProperties
+                        }
+
+                        private val hashCode: Int by lazy {
+                            Objects.hash(text, type, additionalProperties)
+                        }
+
+                        override fun hashCode(): Int = hashCode
+
+                        override fun toString() =
+                            "SessionInputTextParam{text=$text, type=$type, additionalProperties=$additionalProperties}"
+                    }
+                }
+
+                /** The type of a message item. */
+                class Type @JsonCreator private constructor(private val value: JsonField<String>) :
+                    Enum {
+
+                    /**
+                     * Returns this class instance's raw value.
+                     *
+                     * This is usually only useful if this instance was deserialized from data that
+                     * doesn't match any known member, and you want to know that value. For example,
+                     * if the SDK is on an older version than the API, then the API may respond with
+                     * new members that the SDK is unaware of.
+                     */
+                    @com.fasterxml.jackson.annotation.JsonValue
+                    fun _value(): JsonField<String> = value
+
+                    companion object {
+
+                        @JvmField val MESSAGE = of("message")
+
+                        @JvmStatic fun of(value: String) = Type(JsonField.of(value))
+                    }
+
+                    /** An enum containing [Type]'s known values. */
+                    enum class Known {
+                        MESSAGE
+                    }
+
+                    /**
+                     * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
+                     *
+                     * An instance of [Type] can contain an unknown value in a couple of cases:
+                     * - It was deserialized from data that doesn't match any known member. For
+                     *   example, if the SDK is on an older version than the API, then the API may
+                     *   respond with new members that the SDK is unaware of.
+                     * - It was constructed with an arbitrary value using the [of] method.
+                     */
+                    enum class Value {
+                        MESSAGE,
+                        /**
+                         * An enum member indicating that [Type] was instantiated with an unknown
+                         * value.
+                         */
+                        _UNKNOWN,
+                    }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value, or
+                     * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                     *
+                     * Use the [known] method instead if you're certain the value is always known or
+                     * if you want to throw for the unknown case.
+                     */
+                    fun value(): Value =
+                        when (this) {
+                            MESSAGE -> Value.MESSAGE
+                            else -> Value._UNKNOWN
+                        }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value.
+                     *
+                     * Use the [value] method instead if you're uncertain the value is always known
+                     * and don't want to throw for the unknown case.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                     *   known member.
+                     */
+                    fun known(): Known =
+                        when (this) {
+                            MESSAGE -> Known.MESSAGE
+                            else -> throw OpenAIInvalidDataException("Unknown Type: $value")
+                        }
+
+                    /**
+                     * Returns this class instance's primitive wire representation.
+                     *
+                     * This differs from the [toString] method because that method is primarily for
+                     * debugging and generally doesn't throw.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value does not
+                     *   have the expected primitive type.
+                     */
+                    fun asString(): String =
+                        _value().asString().orElseThrow {
+                            OpenAIInvalidDataException("Value is not a String")
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Type = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        known()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Type && value == other.value
+                    }
+
+                    override fun hashCode() = value.hashCode()
+
+                    override fun toString() = value.toString()
+                }
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is SessionMessageParamDeveloper &&
+                        content == other.content &&
+                        role == other.role &&
+                        type == other.type &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(content, role, type, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "SessionMessageParamDeveloper{content=$content, role=$role, type=$type, additionalProperties=$additionalProperties}"
+            }
+
+            class SessionMessageParamAssistant
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val content: JsonField<Content>,
+                private val role: JsonValue,
+                private val phase: JsonField<Phase>,
+                private val type: JsonField<Type>,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("content")
+                    @ExcludeMissing
+                    content: JsonField<Content> = JsonMissing.of(),
+                    @JsonProperty("role") @ExcludeMissing role: JsonValue = JsonMissing.of(),
+                    @JsonProperty("phase")
+                    @ExcludeMissing
+                    phase: JsonField<Phase> = JsonMissing.of(),
+                    @JsonProperty("type") @ExcludeMissing type: JsonField<Type> = JsonMissing.of(),
+                ) : this(content, role, phase, type, mutableMapOf())
+
+                /**
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun content(): java.util.Optional<Content> = content.getOptional("content")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun contentOrThrow(): Content = content.getRequired("content")
+
+                /**
+                 * The type of the object. Always `assistant`. The schema requires this property.
+                 * Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun role(): java.util.Optional<JsonValue> {
+                    val raw = role
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("assistant")) ->
+                            throw OpenAIInvalidDataException("`role` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun roleOrThrow(): JsonValue = role().orElseGet { role.getRequired("role") }
+
+                @JsonProperty("role") @ExcludeMissing fun _role(): JsonField<JsonValue> = role
+
+                /**
+                 * The phase of an assistant message. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun phase(): java.util.Optional<Phase> = phase.getOptional("phase")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun phaseOrThrow(): Phase = phase.getRequired("phase")
+
+                /**
+                 * The type of a message item. Returns empty if the JSON property is missing or
+                 * null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun type(): java.util.Optional<JsonValue> {
+                    val raw = JsonValue.from(type)
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("message")) ->
+                            throw OpenAIInvalidDataException("`type` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun typeOrThrow(): JsonValue =
+                    type().orElseGet { JsonValue.from(type).getRequired("type") }
+
+                @JsonProperty("type")
+                @ExcludeMissing
+                fun _type(): JsonField<JsonValue> = JsonValue.from(type)
+
+                /**
+                 * Returns the raw JSON value of [content].
+                 *
+                 * Unlike [content], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("content")
+                @ExcludeMissing
+                fun _content(): JsonField<Content> = content
+
+                /**
+                 * Returns the raw JSON value of [phase].
+                 *
+                 * Unlike [phase], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("phase") @ExcludeMissing fun _phase(): JsonField<Phase> = phase
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "content" to this.content,
+                        "role" to this.role,
+                        "phase" to this.phase,
+                        "type" to this.type,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of
+                     * [SessionMessageParamAssistant].
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .content()
+                     * ```
+                     */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [SessionMessageParamAssistant]. */
+                class Builder internal constructor() {
+
+                    private var content: JsonField<Content>? = null
+                    private var role: JsonValue = JsonValue.from("assistant")
+                    private var phase: JsonField<Phase> = JsonMissing.of()
+                    private var type: JsonField<Type> = JsonField.of(Type.MESSAGE)
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(sessionMessageParamAssistant: SessionMessageParamAssistant) =
+                        apply {
+                            content = sessionMessageParamAssistant.content
+                            role = sessionMessageParamAssistant.role
+                            phase = sessionMessageParamAssistant.phase
+                            type = sessionMessageParamAssistant.type
+                            additionalProperties =
+                                sessionMessageParamAssistant.additionalProperties.toMutableMap()
+                        }
+
+                    fun content(content: Content) = content(JsonField.of(content))
+
+                    /**
+                     * Sets [Builder.content] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.content] with a well-typed [Content] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun content(content: JsonField<Content>) = apply { this.content = content }
+
+                    /** Alias for calling [content] with `Content.ofString(string)`. */
+                    fun content(string: String) = content(Content.ofString(string))
+
+                    /**
+                     * Alias for calling [content] with `Content.ofInputTextParts(inputTextParts)`.
+                     */
+                    fun contentOfInputTextParts(
+                        inputTextParts: List<Content.SessionInputTextParam>
+                    ) = content(Content.ofInputTextParts(inputTextParts))
+
+                    /**
+                     * Alias for calling [content] with
+                     * `Content.ofOutputTextParts(outputTextParts)`.
+                     */
+                    fun contentOfOutputTextParts(
+                        outputTextParts: List<Content.SessionOutputTextParam>
+                    ) = content(Content.ofOutputTextParts(outputTextParts))
+
+                    /**
+                     * Sets the field to an arbitrary JSON value.
+                     *
+                     * It is usually unnecessary to call this method because the field defaults to
+                     * the following:
+                     * ```java
+                     * JsonValue.from("assistant")
+                     * ```
+                     *
+                     * This method is primarily for setting the field to an undocumented or not yet
+                     * supported value.
+                     */
+                    fun role(role: JsonValue) = apply { this.role = role }
+
+                    /** The phase of an assistant message. */
+                    fun phase(phase: Phase?) = phase(JsonField.ofNullable(phase))
+
+                    /** Alias for calling [Builder.phase] with `phase.orElse(null)`. */
+                    fun phase(phase: Optional<Phase>) = phase(phase.getOrNull())
+
+                    /**
+                     * Sets [Builder.phase] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.phase] with a well-typed [Phase] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun phase(phase: JsonField<Phase>) = apply { this.phase = phase }
+
+                    /** The type of a message item. */
+                    fun type(type: Type) = type(JsonField.of(type))
+
+                    /**
+                     * Sets [Builder.type] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.type] with a well-typed [Type] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun type(type: JsonField<Type>) = apply { this.type = type }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [SessionMessageParamAssistant].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .content()
+                     * ```
+                     *
+                     * @throws IllegalStateException if any required field is unset.
+                     */
+                    fun build(): SessionMessageParamAssistant =
+                        SessionMessageParamAssistant(
+                            checkRequired("content", content),
+                            role,
+                            phase,
+                            type,
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): SessionMessageParamAssistant = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    contentOrThrow().validate()
+                    roleOrThrow()
+                    phase().ifPresent { it.validate() }
+                    type()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (content.asKnown().getOrNull()?.validity() ?: 0) +
+                        role.let { if (it == JsonValue.from("assistant")) 1 else 0 } +
+                        (phase.asKnown().getOrNull()?.validity() ?: 0) +
+                        (type.asKnown().getOrNull()?.validity() ?: 0)
+
+                @JsonDeserialize(using = Content.Deserializer::class)
+                @JsonSerialize(using = Content.Serializer::class)
+                class Content
+                private constructor(
+                    private val string: String? = null,
+                    private val inputTextParts: List<SessionInputTextParam>? = null,
+                    private val outputTextParts: List<SessionOutputTextParam>? = null,
+                    private val _json: JsonValue? = null,
+                ) {
+
+                    fun string(): Optional<String> = Optional.ofNullable(string)
+
+                    fun inputTextParts(): Optional<List<SessionInputTextParam>> =
+                        Optional.ofNullable(inputTextParts)
+
+                    fun outputTextParts(): Optional<List<SessionOutputTextParam>> =
+                        Optional.ofNullable(outputTextParts)
+
+                    fun isString(): Boolean = string != null
+
+                    fun isInputTextParts(): Boolean = inputTextParts != null
+
+                    fun isOutputTextParts(): Boolean = outputTextParts != null
+
+                    fun asString(): String = string.getOrThrow("string")
+
+                    fun asInputTextParts(): List<SessionInputTextParam> =
+                        inputTextParts.getOrThrow("inputTextParts")
+
+                    fun asOutputTextParts(): List<SessionOutputTextParam> =
+                        outputTextParts.getOrThrow("outputTextParts")
+
+                    fun _json(): Optional<JsonValue> = Optional.ofNullable(_json)
+
+                    /**
+                     * Maps this instance's current variant to a value of type [T] using the given
+                     * [visitor].
+                     *
+                     * Note that this method is _not_ forwards compatible with new variants from the
+                     * API, unless [visitor] overrides [Visitor.unknown]. To handle variants not
+                     * known to this version of the SDK gracefully, consider overriding
+                     * [Visitor.unknown]:
+                     * ```java
+                     * import com.openai.core.JsonValue;
+                     * import java.util.Optional;
+                     *
+                     * Optional<String> result = content.accept(new Content.Visitor<Optional<String>>() {
+                     *     @Override
+                     *     public Optional<String> visitString(String string) {
+                     *         return Optional.of(string.toString());
+                     *     }
+                     *
+                     *     // ...
+                     *
+                     *     @Override
+                     *     public Optional<String> unknown(JsonValue json) {
+                     *         // Or inspect the `json`.
+                     *         return Optional.empty();
+                     *     }
+                     * });
+                     * ```
+                     *
+                     * @throws OpenAIInvalidDataException if [Visitor.unknown] is not overridden in
+                     *   [visitor] and the current variant is unknown.
+                     */
+                    fun <T> accept(visitor: Visitor<T>): T =
+                        when {
+                            string != null -> visitor.visitString(string)
+                            inputTextParts != null -> visitor.visitInputTextParts(inputTextParts)
+                            outputTextParts != null -> visitor.visitOutputTextParts(outputTextParts)
+                            else -> visitor.unknown(_json)
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Content = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        accept(
+                            object : Visitor<Unit> {
+                                override fun visitString(string: String) {}
+
+                                override fun visitInputTextParts(
+                                    inputTextParts: List<SessionInputTextParam>
+                                ) {
+                                    inputTextParts.forEach { it.validate() }
+                                }
+
+                                override fun visitOutputTextParts(
+                                    outputTextParts: List<SessionOutputTextParam>
+                                ) {
+                                    outputTextParts.forEach { it.validate() }
+                                }
+                            }
+                        )
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int =
+                        accept(
+                            object : Visitor<Int> {
+                                override fun visitString(string: String) = 1
+
+                                override fun visitInputTextParts(
+                                    inputTextParts: List<SessionInputTextParam>
+                                ) = inputTextParts.sumOf { it.validity().toInt() }
+
+                                override fun visitOutputTextParts(
+                                    outputTextParts: List<SessionOutputTextParam>
+                                ) = outputTextParts.sumOf { it.validity().toInt() }
+
+                                override fun unknown(json: JsonValue?) = 0
+                            }
+                        )
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Content &&
+                            string == other.string &&
+                            inputTextParts == other.inputTextParts &&
+                            outputTextParts == other.outputTextParts &&
+                            (string != null ||
+                                inputTextParts != null ||
+                                outputTextParts != null ||
+                                _json == other._json)
+                    }
+
+                    override fun hashCode(): Int =
+                        if (string == null && inputTextParts == null && outputTextParts == null)
+                            Objects.hash(_json)
+                        else Objects.hash(string, inputTextParts, outputTextParts)
+
+                    override fun toString(): String =
+                        when {
+                            string != null -> "Content{string=$string}"
+                            inputTextParts != null -> "Content{inputTextParts=$inputTextParts}"
+                            outputTextParts != null -> "Content{outputTextParts=$outputTextParts}"
+                            _json != null -> "Content{_unknown=$_json}"
+                            else -> throw IllegalStateException("Invalid Content")
+                        }
+
+                    companion object {
+
+                        @JvmStatic fun ofString(string: String) = Content(string = string)
+
+                        @JvmStatic
+                        fun ofInputTextParts(inputTextParts: List<SessionInputTextParam>) =
+                            Content(inputTextParts = inputTextParts.toImmutable())
+
+                        @JvmStatic
+                        fun ofOutputTextParts(outputTextParts: List<SessionOutputTextParam>) =
+                            Content(outputTextParts = outputTextParts.toImmutable())
+                    }
+
+                    /**
+                     * An interface that defines how to map each variant of [Content] to a value of
+                     * type [T].
+                     */
+                    interface Visitor<out T> {
+
+                        fun visitString(string: String): T = unknown(JsonValue.from(string))
+
+                        fun visitInputTextParts(inputTextParts: List<SessionInputTextParam>): T =
+                            unknown(JsonValue.from(inputTextParts))
+
+                        fun visitOutputTextParts(outputTextParts: List<SessionOutputTextParam>): T =
+                            unknown(JsonValue.from(outputTextParts))
+
+                        /**
+                         * Maps an unknown variant of [Content] to a value of type [T].
+                         *
+                         * An instance of [Content] can contain an unknown variant if it was
+                         * deserialized from data that doesn't match any known variant. For example,
+                         * if the SDK is on an older version than the API, then the API may respond
+                         * with new variants that the SDK is unaware of.
+                         *
+                         * Unhandled known JSON variants reach this method as JSON values.
+                         *
+                         * @throws OpenAIInvalidDataException in the default implementation.
+                         */
+                        fun unknown(json: JsonValue?): T {
+                            throw OpenAIInvalidDataException("Unknown Content")
+                        }
+                    }
+
+                    internal class Deserializer : BaseDeserializer<Content>(Content::class) {
+
+                        override fun ObjectCodec.deserialize(node: JsonNode): Content {
+                            val json = JsonValue.fromJsonNode(node)
+
+                            val bestMatches =
+                                sequenceOf(
+                                        tryDeserialize(node, String::class.javaObjectType)?.let {
+                                            Content(string = it, _json = json)
+                                        },
+                                        tryDeserialize(
+                                                node,
+                                                jacksonTypeRef<List<SessionInputTextParam>>(),
+                                            )
+                                            ?.let { Content(inputTextParts = it, _json = json) },
+                                        tryDeserialize(
+                                                node,
+                                                jacksonTypeRef<List<SessionOutputTextParam>>(),
+                                            )
+                                            ?.let { Content(outputTextParts = it, _json = json) },
+                                    )
+                                    .filterNotNull()
+                                    .allMaxBy { it.validity() }
+                                    .toList()
+                            return when (bestMatches.size) {
+                                // This can happen if what we're deserializing is completely
+                                // incompatible with all the possible variants (e.g. deserializing
+                                // from boolean).
+                                0 -> Content(_json = json)
+                                1 -> bestMatches.single()
+                                // If there's more than one match with the highest validity, then
+                                // use the first completely valid match, or simply the first match
+                                // if none are completely valid.
+                                else ->
+                                    bestMatches.firstOrNull { it.isValid() } ?: bestMatches.first()
+                            }
+                        }
+                    }
+
+                    internal class Serializer : BaseSerializer<Content>(Content::class) {
+
+                        override fun serialize(
+                            value: Content,
+                            generator: JsonGenerator,
+                            provider: SerializerProvider,
+                        ) {
+                            when {
+                                value.string != null -> generator.writeObject(value.string)
+                                value.inputTextParts != null ->
+                                    generator.writeObject(value.inputTextParts)
+                                value.outputTextParts != null ->
+                                    generator.writeObject(value.outputTextParts)
+                                value._json != null -> generator.writeObject(value._json)
+                                else -> throw IllegalStateException("Invalid Content")
+                            }
+                        }
+                    }
+
+                    class SessionInputTextParam
+                    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                    private constructor(
+                        private val text: JsonField<String>,
+                        private val type: JsonValue,
+                        private val additionalProperties: MutableMap<String, JsonValue>,
+                    ) {
+
+                        @JsonCreator
+                        private constructor(
+                            @JsonProperty("text")
+                            @ExcludeMissing
+                            text: JsonField<String> = JsonMissing.of(),
+                            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                        ) : this(text, type, mutableMapOf())
+
+                        /**
+                         * The schema requires this property. Returns empty if the JSON property is
+                         * missing or null.
+                         *
+                         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                         */
+                        fun text(): java.util.Optional<String> = text.getOptional("text")
+
+                        /**
+                         * Returns the value or throws [OpenAIInvalidDataException] if it is
+                         * missing, null, or invalid.
+                         */
+                        fun textOrThrow(): String = text.getRequired("text")
+
+                        /**
+                         * The type of the object. Always `input_text`. The schema requires this
+                         * property. Returns empty if the JSON property is missing or null.
+                         *
+                         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                         */
+                        fun type(): java.util.Optional<JsonValue> {
+                            val raw = type
+                            return when {
+                                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                                !(raw == JsonValue.from("input_text")) ->
+                                    throw OpenAIInvalidDataException("`type` is invalid")
+                                else -> java.util.Optional.of(raw)
+                            }
+                        }
+
+                        /**
+                         * Returns the value or throws [OpenAIInvalidDataException] if it is
+                         * missing, null, or invalid.
+                         */
+                        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+                        @JsonProperty("type")
+                        @ExcludeMissing
+                        fun _type(): JsonField<JsonValue> = type
+
+                        /**
+                         * Returns the raw JSON value of [text].
+                         *
+                         * Unlike [text], this method doesn't throw if the JSON field has an
+                         * unexpected type.
+                         */
+                        @JsonProperty("text") @ExcludeMissing fun _text(): JsonField<String> = text
+
+                        @JsonAnySetter
+                        private fun putAdditionalProperty(key: String, value: JsonValue) {
+                            additionalProperties.put(key, value)
+                        }
+
+                        /**
+                         * Returns an immutable snapshot of all present JSON properties, including
+                         * declared and additional properties.
+                         *
+                         * Keys use their JSON names. Declared properties take precedence over
+                         * additional properties with the same name. Missing properties are omitted,
+                         * while explicit nulls and unrecognized values are preserved.
+                         */
+                        fun _allProperties(): Map<String, JsonValue> =
+                            collectAllProperties(
+                                additionalProperties,
+                                "text" to this.text,
+                                "type" to this.type,
+                            )
+
+                        @JvmSynthetic
+                        internal fun _additionalProperties(): Map<String, JsonValue> =
+                            Collections.unmodifiableMap(additionalProperties)
+
+                        @JsonAnyGetter
+                        @ExcludeMissing
+                        private fun additionalProperties(): Map<String, JsonValue> =
+                            additionalProperties
+
+                        fun toBuilder() = Builder().from(this)
+
+                        companion object {
+
+                            /**
+                             * Returns a mutable builder for constructing an instance of
+                             * [SessionInputTextParam].
+                             *
+                             * The following fields are required:
+                             * ```java
+                             * .text()
+                             * ```
+                             */
+                            @JvmStatic fun builder() = Builder()
+                        }
+
+                        /** A builder for [SessionInputTextParam]. */
+                        class Builder internal constructor() {
+
+                            private var text: JsonField<String>? = null
+                            private var type: JsonValue = JsonValue.from("input_text")
+                            private var additionalProperties: MutableMap<String, JsonValue> =
+                                mutableMapOf()
+
+                            @JvmSynthetic
+                            internal fun from(sessionInputTextParam: SessionInputTextParam) =
+                                apply {
+                                    text = sessionInputTextParam.text
+                                    type = sessionInputTextParam.type
+                                    additionalProperties =
+                                        sessionInputTextParam.additionalProperties.toMutableMap()
+                                }
+
+                            fun text(text: String) = text(JsonField.of(text))
+
+                            /**
+                             * Sets [Builder.text] to an arbitrary JSON value.
+                             *
+                             * You should usually call [Builder.text] with a well-typed [String]
+                             * value instead. This method is primarily for setting the field to an
+                             * undocumented or not yet supported value.
+                             */
+                            fun text(text: JsonField<String>) = apply { this.text = text }
+
+                            /**
+                             * Sets the field to an arbitrary JSON value.
+                             *
+                             * It is usually unnecessary to call this method because the field
+                             * defaults to the following:
+                             * ```java
+                             * JsonValue.from("input_text")
+                             * ```
+                             *
+                             * This method is primarily for setting the field to an undocumented or
+                             * not yet supported value.
+                             */
+                            fun type(type: JsonValue) = apply { this.type = type }
+
+                            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                                apply {
+                                    this.additionalProperties.clear()
+                                    putAllAdditionalProperties(additionalProperties)
+                                }
+
+                            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                                additionalProperties.put(key, value)
+                            }
+
+                            fun putAllAdditionalProperties(
+                                additionalProperties: Map<String, JsonValue>
+                            ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                            fun removeAdditionalProperty(key: String) = apply {
+                                additionalProperties.remove(key)
+                            }
+
+                            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                                keys.forEach(::removeAdditionalProperty)
+                            }
+
+                            /**
+                             * Returns an immutable instance of [SessionInputTextParam].
+                             *
+                             * Further updates to this [Builder] will not mutate the returned
+                             * instance.
+                             *
+                             * The following fields are required:
+                             * ```java
+                             * .text()
+                             * ```
+                             *
+                             * @throws IllegalStateException if any required field is unset.
+                             */
+                            fun build(): SessionInputTextParam =
+                                SessionInputTextParam(
+                                    checkRequired("text", text),
+                                    type,
+                                    additionalProperties.toMutableMap(),
+                                )
+                        }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws OpenAIInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): SessionInputTextParam = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            textOrThrow()
+                            typeOrThrow()
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: OpenAIInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int =
+                            (if (text.asKnown().isPresent) 1 else 0) +
+                                type.let { if (it == JsonValue.from("input_text")) 1 else 0 }
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is SessionInputTextParam &&
+                                text == other.text &&
+                                type == other.type &&
+                                additionalProperties == other.additionalProperties
+                        }
+
+                        private val hashCode: Int by lazy {
+                            Objects.hash(text, type, additionalProperties)
+                        }
+
+                        override fun hashCode(): Int = hashCode
+
+                        override fun toString() =
+                            "SessionInputTextParam{text=$text, type=$type, additionalProperties=$additionalProperties}"
+                    }
+
+                    class SessionOutputTextParam
+                    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+                    private constructor(
+                        private val text: JsonField<String>,
+                        private val type: JsonValue,
+                        private val additionalProperties: MutableMap<String, JsonValue>,
+                    ) {
+
+                        @JsonCreator
+                        private constructor(
+                            @JsonProperty("text")
+                            @ExcludeMissing
+                            text: JsonField<String> = JsonMissing.of(),
+                            @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                        ) : this(text, type, mutableMapOf())
+
+                        /**
+                         * The schema requires this property. Returns empty if the JSON property is
+                         * missing or null.
+                         *
+                         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                         */
+                        fun text(): java.util.Optional<String> = text.getOptional("text")
+
+                        /**
+                         * Returns the value or throws [OpenAIInvalidDataException] if it is
+                         * missing, null, or invalid.
+                         */
+                        fun textOrThrow(): String = text.getRequired("text")
+
+                        /**
+                         * The type of the object. Always `output_text`. The schema requires this
+                         * property. Returns empty if the JSON property is missing or null.
+                         *
+                         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                         */
+                        fun type(): java.util.Optional<JsonValue> {
+                            val raw = type
+                            return when {
+                                raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                                !(raw == JsonValue.from("output_text")) ->
+                                    throw OpenAIInvalidDataException("`type` is invalid")
+                                else -> java.util.Optional.of(raw)
+                            }
+                        }
+
+                        /**
+                         * Returns the value or throws [OpenAIInvalidDataException] if it is
+                         * missing, null, or invalid.
+                         */
+                        fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+                        @JsonProperty("type")
+                        @ExcludeMissing
+                        fun _type(): JsonField<JsonValue> = type
+
+                        /**
+                         * Returns the raw JSON value of [text].
+                         *
+                         * Unlike [text], this method doesn't throw if the JSON field has an
+                         * unexpected type.
+                         */
+                        @JsonProperty("text") @ExcludeMissing fun _text(): JsonField<String> = text
+
+                        @JsonAnySetter
+                        private fun putAdditionalProperty(key: String, value: JsonValue) {
+                            additionalProperties.put(key, value)
+                        }
+
+                        /**
+                         * Returns an immutable snapshot of all present JSON properties, including
+                         * declared and additional properties.
+                         *
+                         * Keys use their JSON names. Declared properties take precedence over
+                         * additional properties with the same name. Missing properties are omitted,
+                         * while explicit nulls and unrecognized values are preserved.
+                         */
+                        fun _allProperties(): Map<String, JsonValue> =
+                            collectAllProperties(
+                                additionalProperties,
+                                "text" to this.text,
+                                "type" to this.type,
+                            )
+
+                        @JvmSynthetic
+                        internal fun _additionalProperties(): Map<String, JsonValue> =
+                            Collections.unmodifiableMap(additionalProperties)
+
+                        @JsonAnyGetter
+                        @ExcludeMissing
+                        private fun additionalProperties(): Map<String, JsonValue> =
+                            additionalProperties
+
+                        fun toBuilder() = Builder().from(this)
+
+                        companion object {
+
+                            /**
+                             * Returns a mutable builder for constructing an instance of
+                             * [SessionOutputTextParam].
+                             *
+                             * The following fields are required:
+                             * ```java
+                             * .text()
+                             * ```
+                             */
+                            @JvmStatic fun builder() = Builder()
+                        }
+
+                        /** A builder for [SessionOutputTextParam]. */
+                        class Builder internal constructor() {
+
+                            private var text: JsonField<String>? = null
+                            private var type: JsonValue = JsonValue.from("output_text")
+                            private var additionalProperties: MutableMap<String, JsonValue> =
+                                mutableMapOf()
+
+                            @JvmSynthetic
+                            internal fun from(sessionOutputTextParam: SessionOutputTextParam) =
+                                apply {
+                                    text = sessionOutputTextParam.text
+                                    type = sessionOutputTextParam.type
+                                    additionalProperties =
+                                        sessionOutputTextParam.additionalProperties.toMutableMap()
+                                }
+
+                            fun text(text: String) = text(JsonField.of(text))
+
+                            /**
+                             * Sets [Builder.text] to an arbitrary JSON value.
+                             *
+                             * You should usually call [Builder.text] with a well-typed [String]
+                             * value instead. This method is primarily for setting the field to an
+                             * undocumented or not yet supported value.
+                             */
+                            fun text(text: JsonField<String>) = apply { this.text = text }
+
+                            /**
+                             * Sets the field to an arbitrary JSON value.
+                             *
+                             * It is usually unnecessary to call this method because the field
+                             * defaults to the following:
+                             * ```java
+                             * JsonValue.from("output_text")
+                             * ```
+                             *
+                             * This method is primarily for setting the field to an undocumented or
+                             * not yet supported value.
+                             */
+                            fun type(type: JsonValue) = apply { this.type = type }
+
+                            fun additionalProperties(additionalProperties: Map<String, JsonValue>) =
+                                apply {
+                                    this.additionalProperties.clear()
+                                    putAllAdditionalProperties(additionalProperties)
+                                }
+
+                            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                                additionalProperties.put(key, value)
+                            }
+
+                            fun putAllAdditionalProperties(
+                                additionalProperties: Map<String, JsonValue>
+                            ) = apply { this.additionalProperties.putAll(additionalProperties) }
+
+                            fun removeAdditionalProperty(key: String) = apply {
+                                additionalProperties.remove(key)
+                            }
+
+                            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                                keys.forEach(::removeAdditionalProperty)
+                            }
+
+                            /**
+                             * Returns an immutable instance of [SessionOutputTextParam].
+                             *
+                             * Further updates to this [Builder] will not mutate the returned
+                             * instance.
+                             *
+                             * The following fields are required:
+                             * ```java
+                             * .text()
+                             * ```
+                             *
+                             * @throws IllegalStateException if any required field is unset.
+                             */
+                            fun build(): SessionOutputTextParam =
+                                SessionOutputTextParam(
+                                    checkRequired("text", text),
+                                    type,
+                                    additionalProperties.toMutableMap(),
+                                )
+                        }
+
+                        private var validated: Boolean = false
+
+                        /**
+                         * Validates that the types of all values in this object match their
+                         * expected types recursively.
+                         *
+                         * This method is _not_ forwards compatible with new types from the API for
+                         * existing fields.
+                         *
+                         * @throws OpenAIInvalidDataException if any value type in this object
+                         *   doesn't match its expected type.
+                         */
+                        fun validate(): SessionOutputTextParam = apply {
+                            if (validated) {
+                                return@apply
+                            }
+
+                            textOrThrow()
+                            typeOrThrow()
+                            validated = true
+                        }
+
+                        fun isValid(): Boolean =
+                            try {
+                                validate()
+                                true
+                            } catch (e: OpenAIInvalidDataException) {
+                                false
+                            }
+
+                        /**
+                         * Returns a score indicating how many valid values are contained in this
+                         * object recursively.
+                         *
+                         * Used for best match union deserialization.
+                         */
+                        @JvmSynthetic
+                        internal fun validity(): Int =
+                            (if (text.asKnown().isPresent) 1 else 0) +
+                                type.let { if (it == JsonValue.from("output_text")) 1 else 0 }
+
+                        override fun equals(other: Any?): Boolean {
+                            if (this === other) {
+                                return true
+                            }
+
+                            return other is SessionOutputTextParam &&
+                                text == other.text &&
+                                type == other.type &&
+                                additionalProperties == other.additionalProperties
+                        }
+
+                        private val hashCode: Int by lazy {
+                            Objects.hash(text, type, additionalProperties)
+                        }
+
+                        override fun hashCode(): Int = hashCode
+
+                        override fun toString() =
+                            "SessionOutputTextParam{text=$text, type=$type, additionalProperties=$additionalProperties}"
+                    }
+                }
+
+                /** The phase of an assistant message. */
+                class Phase @JsonCreator private constructor(private val value: JsonField<String>) :
+                    Enum {
+
+                    /**
+                     * Returns this class instance's raw value.
+                     *
+                     * This is usually only useful if this instance was deserialized from data that
+                     * doesn't match any known member, and you want to know that value. For example,
+                     * if the SDK is on an older version than the API, then the API may respond with
+                     * new members that the SDK is unaware of.
+                     */
+                    @com.fasterxml.jackson.annotation.JsonValue
+                    fun _value(): JsonField<String> = value
+
+                    companion object {
+
+                        /** Commentary produced while the agent works. */
+                        @JvmField val COMMENTARY = of("commentary")
+
+                        /** The agent's final answer. */
+                        @JvmField val FINAL_ANSWER = of("final_answer")
+
+                        @JvmStatic fun of(value: String) = Phase(JsonField.of(value))
+                    }
+
+                    /** An enum containing [Phase]'s known values. */
+                    enum class Known {
+                        /** Commentary produced while the agent works. */
+                        COMMENTARY,
+                        /** The agent's final answer. */
+                        FINAL_ANSWER,
+                    }
+
+                    /**
+                     * An enum containing [Phase]'s known values, as well as an [_UNKNOWN] member.
+                     *
+                     * An instance of [Phase] can contain an unknown value in a couple of cases:
+                     * - It was deserialized from data that doesn't match any known member. For
+                     *   example, if the SDK is on an older version than the API, then the API may
+                     *   respond with new members that the SDK is unaware of.
+                     * - It was constructed with an arbitrary value using the [of] method.
+                     */
+                    enum class Value {
+                        /** Commentary produced while the agent works. */
+                        COMMENTARY,
+                        /** The agent's final answer. */
+                        FINAL_ANSWER,
+                        /**
+                         * An enum member indicating that [Phase] was instantiated with an unknown
+                         * value.
+                         */
+                        _UNKNOWN,
+                    }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value, or
+                     * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                     *
+                     * Use the [known] method instead if you're certain the value is always known or
+                     * if you want to throw for the unknown case.
+                     */
+                    fun value(): Value =
+                        when (this) {
+                            COMMENTARY -> Value.COMMENTARY
+                            FINAL_ANSWER -> Value.FINAL_ANSWER
+                            else -> Value._UNKNOWN
+                        }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value.
+                     *
+                     * Use the [value] method instead if you're uncertain the value is always known
+                     * and don't want to throw for the unknown case.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                     *   known member.
+                     */
+                    fun known(): Known =
+                        when (this) {
+                            COMMENTARY -> Known.COMMENTARY
+                            FINAL_ANSWER -> Known.FINAL_ANSWER
+                            else -> throw OpenAIInvalidDataException("Unknown Phase: $value")
+                        }
+
+                    /**
+                     * Returns this class instance's primitive wire representation.
+                     *
+                     * This differs from the [toString] method because that method is primarily for
+                     * debugging and generally doesn't throw.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value does not
+                     *   have the expected primitive type.
+                     */
+                    fun asString(): String =
+                        _value().asString().orElseThrow {
+                            OpenAIInvalidDataException("Value is not a String")
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Phase = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        known()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Phase && value == other.value
+                    }
+
+                    override fun hashCode() = value.hashCode()
+
+                    override fun toString() = value.toString()
+                }
+
+                /** The type of a message item. */
+                class Type @JsonCreator private constructor(private val value: JsonField<String>) :
+                    Enum {
+
+                    /**
+                     * Returns this class instance's raw value.
+                     *
+                     * This is usually only useful if this instance was deserialized from data that
+                     * doesn't match any known member, and you want to know that value. For example,
+                     * if the SDK is on an older version than the API, then the API may respond with
+                     * new members that the SDK is unaware of.
+                     */
+                    @com.fasterxml.jackson.annotation.JsonValue
+                    fun _value(): JsonField<String> = value
+
+                    companion object {
+
+                        @JvmField val MESSAGE = of("message")
+
+                        @JvmStatic fun of(value: String) = Type(JsonField.of(value))
+                    }
+
+                    /** An enum containing [Type]'s known values. */
+                    enum class Known {
+                        MESSAGE
+                    }
+
+                    /**
+                     * An enum containing [Type]'s known values, as well as an [_UNKNOWN] member.
+                     *
+                     * An instance of [Type] can contain an unknown value in a couple of cases:
+                     * - It was deserialized from data that doesn't match any known member. For
+                     *   example, if the SDK is on an older version than the API, then the API may
+                     *   respond with new members that the SDK is unaware of.
+                     * - It was constructed with an arbitrary value using the [of] method.
+                     */
+                    enum class Value {
+                        MESSAGE,
+                        /**
+                         * An enum member indicating that [Type] was instantiated with an unknown
+                         * value.
+                         */
+                        _UNKNOWN,
+                    }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value, or
+                     * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+                     *
+                     * Use the [known] method instead if you're certain the value is always known or
+                     * if you want to throw for the unknown case.
+                     */
+                    fun value(): Value =
+                        when (this) {
+                            MESSAGE -> Value.MESSAGE
+                            else -> Value._UNKNOWN
+                        }
+
+                    /**
+                     * Returns an enum member corresponding to this class instance's value.
+                     *
+                     * Use the [value] method instead if you're uncertain the value is always known
+                     * and don't want to throw for the unknown case.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value is a not a
+                     *   known member.
+                     */
+                    fun known(): Known =
+                        when (this) {
+                            MESSAGE -> Known.MESSAGE
+                            else -> throw OpenAIInvalidDataException("Unknown Type: $value")
+                        }
+
+                    /**
+                     * Returns this class instance's primitive wire representation.
+                     *
+                     * This differs from the [toString] method because that method is primarily for
+                     * debugging and generally doesn't throw.
+                     *
+                     * @throws OpenAIInvalidDataException if this class instance's value does not
+                     *   have the expected primitive type.
+                     */
+                    fun asString(): String =
+                        _value().asString().orElseThrow {
+                            OpenAIInvalidDataException("Value is not a String")
+                        }
+
+                    private var validated: Boolean = false
+
+                    /**
+                     * Validates that the types of all values in this object match their expected
+                     * types recursively.
+                     *
+                     * This method is _not_ forwards compatible with new types from the API for
+                     * existing fields.
+                     *
+                     * @throws OpenAIInvalidDataException if any value type in this object doesn't
+                     *   match its expected type.
+                     */
+                    fun validate(): Type = apply {
+                        if (validated) {
+                            return@apply
+                        }
+
+                        known()
+                        validated = true
+                    }
+
+                    fun isValid(): Boolean =
+                        try {
+                            validate()
+                            true
+                        } catch (e: OpenAIInvalidDataException) {
+                            false
+                        }
+
+                    /**
+                     * Returns a score indicating how many valid values are contained in this object
+                     * recursively.
+                     *
+                     * Used for best match union deserialization.
+                     */
+                    @JvmSynthetic
+                    internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+                    override fun equals(other: Any?): Boolean {
+                        if (this === other) {
+                            return true
+                        }
+
+                        return other is Type && value == other.value
+                    }
+
+                    override fun hashCode() = value.hashCode()
+
+                    override fun toString() = value.toString()
+                }
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is SessionMessageParamAssistant &&
+                        content == other.content &&
+                        role == other.role &&
+                        phase == other.phase &&
+                        type == other.type &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(content, role, phase, type, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "SessionMessageParamAssistant{content=$content, role=$role, phase=$phase, type=$type, additionalProperties=$additionalProperties}"
+            }
+
+            /**
+             * A historical call. If a result is supplied, it must follow the call and use its ID.
+             */
+            class FunctionCall
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val arguments: JsonField<String>,
+                private val callId: JsonField<String>,
+                private val name: JsonField<String>,
+                private val type: JsonValue,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("arguments")
+                    @ExcludeMissing
+                    arguments: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("call_id")
+                    @ExcludeMissing
+                    callId: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("name")
+                    @ExcludeMissing
+                    name: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                ) : this(arguments, callId, name, type, mutableMapOf())
+
+                /**
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun arguments(): java.util.Optional<String> = arguments.getOptional("arguments")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun argumentsOrThrow(): String = arguments.getRequired("arguments")
+
+                /**
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun callIdOrThrow(): String = callId.getRequired("call_id")
+
+                /**
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun name(): java.util.Optional<String> = name.getOptional("name")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun nameOrThrow(): String = name.getRequired("name")
+
+                /**
+                 * The type of the object. Always `function_call`. The schema requires this
+                 * property. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun type(): java.util.Optional<JsonValue> {
+                    val raw = type
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("function_call")) ->
+                            throw OpenAIInvalidDataException("`type` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+                @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+                /**
+                 * Returns the raw JSON value of [arguments].
+                 *
+                 * Unlike [arguments], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("arguments")
+                @ExcludeMissing
+                fun _arguments(): JsonField<String> = arguments
+
+                /**
+                 * Returns the raw JSON value of [callId].
+                 *
+                 * Unlike [callId], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("call_id") @ExcludeMissing fun _callId(): JsonField<String> = callId
+
+                /**
+                 * Returns the raw JSON value of [name].
+                 *
+                 * Unlike [name], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("name") @ExcludeMissing fun _name(): JsonField<String> = name
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "arguments" to this.arguments,
+                        "call_id" to this.callId,
+                        "name" to this.name,
+                        "type" to this.type,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of [FunctionCall].
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .arguments()
+                     * .callId()
+                     * .name()
+                     * ```
+                     */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [FunctionCall]. */
+                class Builder internal constructor() {
+
+                    private var arguments: JsonField<String>? = null
+                    private var callId: JsonField<String>? = null
+                    private var name: JsonField<String>? = null
+                    private var type: JsonValue = JsonValue.from("function_call")
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(functionCall: FunctionCall) = apply {
+                        arguments = functionCall.arguments
+                        callId = functionCall.callId
+                        name = functionCall.name
+                        type = functionCall.type
+                        additionalProperties = functionCall.additionalProperties.toMutableMap()
+                    }
+
+                    fun arguments(arguments: String) = arguments(JsonField.of(arguments))
+
+                    /**
+                     * Sets [Builder.arguments] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.arguments] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun arguments(arguments: JsonField<String>) = apply {
+                        this.arguments = arguments
+                    }
+
+                    fun callId(callId: String) = callId(JsonField.of(callId))
+
+                    /**
+                     * Sets [Builder.callId] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.callId] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun callId(callId: JsonField<String>) = apply { this.callId = callId }
+
+                    fun name(name: String) = name(JsonField.of(name))
+
+                    /**
+                     * Sets [Builder.name] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.name] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun name(name: JsonField<String>) = apply { this.name = name }
+
+                    /**
+                     * Sets the field to an arbitrary JSON value.
+                     *
+                     * It is usually unnecessary to call this method because the field defaults to
+                     * the following:
+                     * ```java
+                     * JsonValue.from("function_call")
+                     * ```
+                     *
+                     * This method is primarily for setting the field to an undocumented or not yet
+                     * supported value.
+                     */
+                    fun type(type: JsonValue) = apply { this.type = type }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [FunctionCall].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .arguments()
+                     * .callId()
+                     * .name()
+                     * ```
+                     *
+                     * @throws IllegalStateException if any required field is unset.
+                     */
+                    fun build(): FunctionCall =
+                        FunctionCall(
+                            checkRequired("arguments", arguments),
+                            checkRequired("callId", callId),
+                            checkRequired("name", name),
+                            type,
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): FunctionCall = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    argumentsOrThrow()
+                    callIdOrThrow()
+                    nameOrThrow()
+                    typeOrThrow()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (if (arguments.asKnown().isPresent) 1 else 0) +
+                        (if (callId.asKnown().isPresent) 1 else 0) +
+                        (if (name.asKnown().isPresent) 1 else 0) +
+                        type.let { if (it == JsonValue.from("function_call")) 1 else 0 }
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is FunctionCall &&
+                        arguments == other.arguments &&
+                        callId == other.callId &&
+                        name == other.name &&
+                        type == other.type &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(arguments, callId, name, type, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "FunctionCall{arguments=$arguments, callId=$callId, name=$name, type=$type, additionalProperties=$additionalProperties}"
+            }
+
+            class FunctionCallOutput
+            @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+            private constructor(
+                private val callId: JsonField<String>,
+                private val output: JsonField<String>,
+                private val type: JsonValue,
+                private val additionalProperties: MutableMap<String, JsonValue>,
+            ) {
+
+                @JsonCreator
+                private constructor(
+                    @JsonProperty("call_id")
+                    @ExcludeMissing
+                    callId: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("output")
+                    @ExcludeMissing
+                    output: JsonField<String> = JsonMissing.of(),
+                    @JsonProperty("type") @ExcludeMissing type: JsonValue = JsonMissing.of(),
+                ) : this(callId, output, type, mutableMapOf())
+
+                /**
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun callId(): java.util.Optional<String> = callId.getOptional("call_id")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun callIdOrThrow(): String = callId.getRequired("call_id")
+
+                /**
+                 * The schema requires this property. Returns empty if the JSON property is missing
+                 * or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun output(): java.util.Optional<String> = output.getOptional("output")
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun outputOrThrow(): String = output.getRequired("output")
+
+                /**
+                 * The type of the object. Always `function_call_output`. The schema requires this
+                 * property. Returns empty if the JSON property is missing or null.
+                 *
+                 * @throws OpenAIInvalidDataException if the value has an unexpected type.
+                 */
+                fun type(): java.util.Optional<JsonValue> {
+                    val raw = type
+                    return when {
+                        raw.isMissing() || raw.isNull() -> java.util.Optional.empty()
+                        !(raw == JsonValue.from("function_call_output")) ->
+                            throw OpenAIInvalidDataException("`type` is invalid")
+                        else -> java.util.Optional.of(raw)
+                    }
+                }
+
+                /**
+                 * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null,
+                 * or invalid.
+                 */
+                fun typeOrThrow(): JsonValue = type().orElseGet { type.getRequired("type") }
+
+                @JsonProperty("type") @ExcludeMissing fun _type(): JsonField<JsonValue> = type
+
+                /**
+                 * Returns the raw JSON value of [callId].
+                 *
+                 * Unlike [callId], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("call_id") @ExcludeMissing fun _callId(): JsonField<String> = callId
+
+                /**
+                 * Returns the raw JSON value of [output].
+                 *
+                 * Unlike [output], this method doesn't throw if the JSON field has an unexpected
+                 * type.
+                 */
+                @JsonProperty("output") @ExcludeMissing fun _output(): JsonField<String> = output
+
+                @JsonAnySetter
+                private fun putAdditionalProperty(key: String, value: JsonValue) {
+                    additionalProperties.put(key, value)
+                }
+
+                /**
+                 * Returns an immutable snapshot of all present JSON properties, including declared
+                 * and additional properties.
+                 *
+                 * Keys use their JSON names. Declared properties take precedence over additional
+                 * properties with the same name. Missing properties are omitted, while explicit
+                 * nulls and unrecognized values are preserved.
+                 */
+                fun _allProperties(): Map<String, JsonValue> =
+                    collectAllProperties(
+                        additionalProperties,
+                        "call_id" to this.callId,
+                        "output" to this.output,
+                        "type" to this.type,
+                    )
+
+                @JvmSynthetic
+                internal fun _additionalProperties(): Map<String, JsonValue> =
+                    Collections.unmodifiableMap(additionalProperties)
+
+                @JsonAnyGetter
+                @ExcludeMissing
+                private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+                fun toBuilder() = Builder().from(this)
+
+                companion object {
+
+                    /**
+                     * Returns a mutable builder for constructing an instance of
+                     * [FunctionCallOutput].
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .callId()
+                     * .output()
+                     * ```
+                     */
+                    @JvmStatic fun builder() = Builder()
+                }
+
+                /** A builder for [FunctionCallOutput]. */
+                class Builder internal constructor() {
+
+                    private var callId: JsonField<String>? = null
+                    private var output: JsonField<String>? = null
+                    private var type: JsonValue = JsonValue.from("function_call_output")
+                    private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                    @JvmSynthetic
+                    internal fun from(functionCallOutput: FunctionCallOutput) = apply {
+                        callId = functionCallOutput.callId
+                        output = functionCallOutput.output
+                        type = functionCallOutput.type
+                        additionalProperties =
+                            functionCallOutput.additionalProperties.toMutableMap()
+                    }
+
+                    fun callId(callId: String) = callId(JsonField.of(callId))
+
+                    /**
+                     * Sets [Builder.callId] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.callId] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun callId(callId: JsonField<String>) = apply { this.callId = callId }
+
+                    fun output(output: String) = output(JsonField.of(output))
+
+                    /**
+                     * Sets [Builder.output] to an arbitrary JSON value.
+                     *
+                     * You should usually call [Builder.output] with a well-typed [String] value
+                     * instead. This method is primarily for setting the field to an undocumented or
+                     * not yet supported value.
+                     */
+                    fun output(output: JsonField<String>) = apply { this.output = output }
+
+                    /**
+                     * Sets the field to an arbitrary JSON value.
+                     *
+                     * It is usually unnecessary to call this method because the field defaults to
+                     * the following:
+                     * ```java
+                     * JsonValue.from("function_call_output")
+                     * ```
+                     *
+                     * This method is primarily for setting the field to an undocumented or not yet
+                     * supported value.
+                     */
+                    fun type(type: JsonValue) = apply { this.type = type }
+
+                    fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                        this.additionalProperties.clear()
+                        putAllAdditionalProperties(additionalProperties)
+                    }
+
+                    fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                        additionalProperties.put(key, value)
+                    }
+
+                    fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                        apply {
+                            this.additionalProperties.putAll(additionalProperties)
+                        }
+
+                    fun removeAdditionalProperty(key: String) = apply {
+                        additionalProperties.remove(key)
+                    }
+
+                    fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                        keys.forEach(::removeAdditionalProperty)
+                    }
+
+                    /**
+                     * Returns an immutable instance of [FunctionCallOutput].
+                     *
+                     * Further updates to this [Builder] will not mutate the returned instance.
+                     *
+                     * The following fields are required:
+                     * ```java
+                     * .callId()
+                     * .output()
+                     * ```
+                     *
+                     * @throws IllegalStateException if any required field is unset.
+                     */
+                    fun build(): FunctionCallOutput =
+                        FunctionCallOutput(
+                            checkRequired("callId", callId),
+                            checkRequired("output", output),
+                            type,
+                            additionalProperties.toMutableMap(),
+                        )
+                }
+
+                private var validated: Boolean = false
+
+                /**
+                 * Validates that the types of all values in this object match their expected types
+                 * recursively.
+                 *
+                 * This method is _not_ forwards compatible with new types from the API for existing
+                 * fields.
+                 *
+                 * @throws OpenAIInvalidDataException if any value type in this object doesn't match
+                 *   its expected type.
+                 */
+                fun validate(): FunctionCallOutput = apply {
+                    if (validated) {
+                        return@apply
+                    }
+
+                    callIdOrThrow()
+                    outputOrThrow()
+                    typeOrThrow()
+                    validated = true
+                }
+
+                fun isValid(): Boolean =
+                    try {
+                        validate()
+                        true
+                    } catch (e: OpenAIInvalidDataException) {
+                        false
+                    }
+
+                /**
+                 * Returns a score indicating how many valid values are contained in this object
+                 * recursively.
+                 *
+                 * Used for best match union deserialization.
+                 */
+                @JvmSynthetic
+                internal fun validity(): Int =
+                    (if (callId.asKnown().isPresent) 1 else 0) +
+                        (if (output.asKnown().isPresent) 1 else 0) +
+                        type.let { if (it == JsonValue.from("function_call_output")) 1 else 0 }
+
+                override fun equals(other: Any?): Boolean {
+                    if (this === other) {
+                        return true
+                    }
+
+                    return other is FunctionCallOutput &&
+                        callId == other.callId &&
+                        output == other.output &&
+                        type == other.type &&
+                        additionalProperties == other.additionalProperties
+                }
+
+                private val hashCode: Int by lazy {
+                    Objects.hash(callId, output, type, additionalProperties)
+                }
+
+                override fun hashCode(): Int = hashCode
+
+                override fun toString() =
+                    "FunctionCallOutput{callId=$callId, output=$output, type=$type, additionalProperties=$additionalProperties}"
             }
         }
     }

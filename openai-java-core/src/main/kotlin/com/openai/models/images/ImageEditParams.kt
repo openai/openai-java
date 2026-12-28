@@ -85,6 +85,15 @@ private constructor(
     fun complexity(): Optional<Complexity> = body.complexity()
 
     /**
+     * To help preserve details, send the latest image and its edit state unchanged. Put that image
+     * first.
+     *
+     * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun encryptedEditState(): Optional<String> = body.encryptedEditState()
+
+    /**
      * Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to 9 when
      * omitted. Only supported with output_format=gif. The requested size must satisfy the selected
      * model's GIF size limits. GIF output does not support streaming, partial images, masks, or
@@ -286,6 +295,14 @@ private constructor(
     fun _complexity(): MultipartField<Complexity> = body._complexity()
 
     /**
+     * Returns the raw multipart value of [encryptedEditState].
+     *
+     * Unlike [encryptedEditState], this method doesn't throw if the multipart field has an
+     * unexpected type.
+     */
+    fun _encryptedEditState(): MultipartField<String> = body._encryptedEditState()
+
+    /**
      * Returns the raw multipart value of [frameCount].
      *
      * Unlike [frameCount], this method doesn't throw if the multipart field has an unexpected type.
@@ -459,7 +476,7 @@ private constructor(
          * - [prompt]
          * - [background]
          * - [complexity]
-         * - [frameCount]
+         * - [encryptedEditState]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
@@ -555,6 +572,25 @@ private constructor(
          */
         fun complexity(complexity: MultipartField<Complexity>) = apply {
             body.complexity(complexity)
+        }
+
+        /**
+         * To help preserve details, send the latest image and its edit state unchanged. Put that
+         * image first.
+         */
+        fun encryptedEditState(encryptedEditState: String) = apply {
+            body.encryptedEditState(encryptedEditState)
+        }
+
+        /**
+         * Sets [Builder.encryptedEditState] to an arbitrary multipart value.
+         *
+         * You should usually call [Builder.encryptedEditState] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun encryptedEditState(encryptedEditState: MultipartField<String>) = apply {
+            body.encryptedEditState(encryptedEditState)
         }
 
         /**
@@ -1121,6 +1157,7 @@ private constructor(
                 "prompt" to _prompt(),
                 "background" to _background(),
                 "complexity" to _complexity(),
+                "encrypted_edit_state" to _encryptedEditState(),
                 "frame_count" to _frameCount(),
                 "frame_duration_ms" to _frameDurationMs(),
                 "input_fidelity" to _inputFidelity(),
@@ -1151,6 +1188,7 @@ private constructor(
         private val prompt: MultipartField<String>,
         private val background: MultipartField<Background>,
         private val complexity: MultipartField<Complexity>,
+        private val encryptedEditState: MultipartField<String>,
         private val frameCount: MultipartField<Long>,
         private val frameDurationMs: MultipartField<Long>,
         private val inputFidelity: MultipartField<InputFidelity>,
@@ -1213,6 +1251,16 @@ private constructor(
          *   server responded with an unexpected value).
          */
         fun complexity(): Optional<Complexity> = complexity.value.getOptional("complexity")
+
+        /**
+         * To help preserve details, send the latest image and its edit state unchanged. Put that
+         * image first.
+         *
+         * @throws OpenAIInvalidDataException if the JSON field has an unexpected type (e.g. if the
+         *   server responded with an unexpected value).
+         */
+        fun encryptedEditState(): Optional<String> =
+            encryptedEditState.value.getOptional("encrypted_edit_state")
 
         /**
          * Number of frames for GIF output. Accepts integers from 2 through 16. Defaults to 9 when
@@ -1429,6 +1477,16 @@ private constructor(
         fun _complexity(): MultipartField<Complexity> = complexity
 
         /**
+         * Returns the raw multipart value of [encryptedEditState].
+         *
+         * Unlike [encryptedEditState], this method doesn't throw if the multipart field has an
+         * unexpected type.
+         */
+        @JsonProperty("encrypted_edit_state")
+        @ExcludeMissing
+        fun _encryptedEditState(): MultipartField<String> = encryptedEditState
+
+        /**
          * Returns the raw multipart value of [frameCount].
          *
          * Unlike [frameCount], this method doesn't throw if the multipart field has an unexpected
@@ -1612,6 +1670,7 @@ private constructor(
             private var prompt: MultipartField<String>? = null
             private var background: MultipartField<Background> = MultipartField.of(null)
             private var complexity: MultipartField<Complexity> = MultipartField.of(null)
+            private var encryptedEditState: MultipartField<String> = MultipartField.of(null)
             private var frameCount: MultipartField<Long> = MultipartField.of(null)
             private var frameDurationMs: MultipartField<Long> = MultipartField.of(null)
             private var inputFidelity: MultipartField<InputFidelity> = MultipartField.of(null)
@@ -1637,6 +1696,7 @@ private constructor(
                 prompt = body.prompt
                 background = body.background
                 complexity = body.complexity
+                encryptedEditState = body.encryptedEditState
                 frameCount = body.frameCount
                 frameDurationMs = body.frameDurationMs
                 inputFidelity = body.inputFidelity
@@ -1765,6 +1825,24 @@ private constructor(
              */
             fun complexity(complexity: MultipartField<Complexity>) = apply {
                 this.complexity = complexity
+            }
+
+            /**
+             * To help preserve details, send the latest image and its edit state unchanged. Put
+             * that image first.
+             */
+            fun encryptedEditState(encryptedEditState: String) =
+                encryptedEditState(MultipartField.of(encryptedEditState))
+
+            /**
+             * Sets [Builder.encryptedEditState] to an arbitrary multipart value.
+             *
+             * You should usually call [Builder.encryptedEditState] with a well-typed [String] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun encryptedEditState(encryptedEditState: MultipartField<String>) = apply {
+                this.encryptedEditState = encryptedEditState
             }
 
             /**
@@ -2256,6 +2334,7 @@ private constructor(
                     checkRequired("prompt", prompt),
                     background,
                     complexity,
+                    encryptedEditState,
                     frameCount,
                     frameDurationMs,
                     inputFidelity,
@@ -2297,6 +2376,7 @@ private constructor(
             prompt()
             background().ifPresent { it.validate() }
             complexity().ifPresent { it.validate() }
+            encryptedEditState()
             frameCount()
             frameDurationMs()
             inputFidelity().ifPresent { it.validate() }
@@ -2335,6 +2415,7 @@ private constructor(
                 prompt == other.prompt &&
                 background == other.background &&
                 complexity == other.complexity &&
+                encryptedEditState == other.encryptedEditState &&
                 frameCount == other.frameCount &&
                 frameDurationMs == other.frameDurationMs &&
                 inputFidelity == other.inputFidelity &&
@@ -2361,6 +2442,7 @@ private constructor(
                 prompt,
                 background,
                 complexity,
+                encryptedEditState,
                 frameCount,
                 frameDurationMs,
                 inputFidelity,
@@ -2385,7 +2467,7 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{image=$image, prompt=$prompt, background=$background, complexity=$complexity, frameCount=$frameCount, frameDurationMs=$frameDurationMs, inputFidelity=$inputFidelity, markup=$markup, mask=$mask, model=$model, moderation=$moderation, n=$n, outputCompression=$outputCompression, outputFormat=$outputFormat, partialImages=$partialImages, quality=$quality, responseFormat=$responseFormat, safetyIdentifier=$safetyIdentifier, size=$size, svg=$svg, user=$user, additionalProperties=$additionalProperties}"
+            "Body{image=$image, prompt=$prompt, background=$background, complexity=$complexity, encryptedEditState=$encryptedEditState, frameCount=$frameCount, frameDurationMs=$frameDurationMs, inputFidelity=$inputFidelity, markup=$markup, mask=$mask, model=$model, moderation=$moderation, n=$n, outputCompression=$outputCompression, outputFormat=$outputFormat, partialImages=$partialImages, quality=$quality, responseFormat=$responseFormat, safetyIdentifier=$safetyIdentifier, size=$size, svg=$svg, user=$user, additionalProperties=$additionalProperties}"
     }
 
     /** Supply up to 16 input images. Each must be a PNG, WebP, or JPEG file smaller than 50 MB. */

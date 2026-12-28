@@ -28,6 +28,11 @@ internal class InputTokenServiceAsyncTest {
             inputTokenServiceAsync.count(
                 InputTokenCountParams.builder()
                     .addBeta(InputTokenCountParams.Beta.RESPONSES_MULTI_AGENT_V1)
+                    .accessPrograms(
+                        InputTokenCountParams.AccessPrograms.builder()
+                            .cyber(InputTokenCountParams.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .conversation("string")
                     .input("string")
                     .instructions("instructions")

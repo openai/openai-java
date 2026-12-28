@@ -28,6 +28,7 @@ internal class ClientEventTest {
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                 .output(
                                     SessionConfig.Audio.Output.builder()
+                                        .gainDb(0.0)
                                         .voice(BuiltInVoice.MARIN)
                                         .build()
                                 )
@@ -122,6 +123,7 @@ internal class ClientEventTest {
                                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                     .output(
                                         SessionConfig.Audio.Output.builder()
+                                            .gainDb(0.0)
                                             .voice(BuiltInVoice.MARIN)
                                             .build()
                                     )

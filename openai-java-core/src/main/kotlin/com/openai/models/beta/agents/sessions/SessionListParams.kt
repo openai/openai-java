@@ -37,7 +37,7 @@ private constructor(
      */
     fun agentId(): Optional<String> = Optional.ofNullable(agentId)
 
-    /** Filter by authenticated fleet membership, including finalizers. */
+    /** Deprecated. Retained only for compatibility with earlier Java clients. */
     fun fleetId(): Optional<String> = Optional.ofNullable(fleetId)
 
     /** The maximum number of resources to return, between 1 and 100. Defaults to 20. */
@@ -108,7 +108,7 @@ private constructor(
         /** Alias for calling [Builder.agentId] with `agentId.orElse(null)`. */
         fun agentId(agentId: Optional<String>) = agentId(agentId.getOrNull())
 
-        /** Filter by authenticated fleet membership, including finalizers. */
+        /** Deprecated. Retained only for compatibility with earlier Java clients. */
         fun fleetId(fleetId: String?) = apply { this.fleetId = fleetId }
 
         /** Alias for calling [Builder.fleetId] with `fleetId.orElse(null)`. */

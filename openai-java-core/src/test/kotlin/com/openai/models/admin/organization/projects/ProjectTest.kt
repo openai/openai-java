@@ -15,6 +15,11 @@ internal class ProjectTest {
             Project.builder()
                 .id("id")
                 .createdAt(0L)
+                .accessPrograms(
+                    Project.AccessPrograms.builder()
+                        .cyber(Project.AccessPrograms.Cyber.STANDARD)
+                        .build()
+                )
                 .archivedAt(0L)
                 .externalKeyId("external_key_id")
                 .name("name")
@@ -24,6 +29,12 @@ internal class ProjectTest {
 
         assertThat(project.id()).contains("id")
         assertThat(project.createdAt()).contains(0L)
+        assertThat(project.accessPrograms())
+            .contains(
+                Project.AccessPrograms.builder()
+                    .cyber(Project.AccessPrograms.Cyber.STANDARD)
+                    .build()
+            )
         assertThat(project.archivedAt()).contains(0L)
         assertThat(project.externalKeyId()).contains("external_key_id")
         assertThat(project.name()).contains("name")

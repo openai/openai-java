@@ -25,6 +25,7 @@ internal class SessionStartedEventTest {
                                 .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                                 .output(
                                     SessionResource.Audio.Output.builder()
+                                        .gainDb(0.0)
                                         .voice(BuiltInVoice.MARIN)
                                         .build()
                                 )
@@ -86,6 +87,7 @@ internal class SessionStartedEventTest {
                             .audioPcmFormat(AudioFormat.AudioPcm.Rate._24000)
                             .output(
                                 SessionResource.Audio.Output.builder()
+                                    .gainDb(0.0)
                                     .voice(BuiltInVoice.MARIN)
                                     .build()
                             )

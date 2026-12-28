@@ -42,16 +42,16 @@ interface AgentServiceAsync {
     fun environments(): EnvironmentServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
-    fun vaults(): VaultServiceAsync =
-        throw UnsupportedOperationException("Subservice is not supported by this implementation")
-
-    fun sessions(): SessionServiceAsync =
-        throw UnsupportedOperationException("Subservice is not supported by this implementation")
-
     fun historyStores(): HistoryStoreServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun memoryStores(): MemoryStoreServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun vaults(): VaultServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun sessions(): SessionServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -215,22 +215,22 @@ interface AgentServiceAsync {
                 "Subservice is not supported by this implementation"
             )
 
-        fun vaults(): VaultServiceAsync.WithRawResponse =
-            throw UnsupportedOperationException(
-                "Subservice is not supported by this implementation"
-            )
-
-        fun sessions(): SessionServiceAsync.WithRawResponse =
-            throw UnsupportedOperationException(
-                "Subservice is not supported by this implementation"
-            )
-
         fun historyStores(): HistoryStoreServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )
 
         fun memoryStores(): MemoryStoreServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun vaults(): VaultServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun sessions(): SessionServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

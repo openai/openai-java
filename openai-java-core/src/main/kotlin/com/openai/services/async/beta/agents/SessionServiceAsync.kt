@@ -65,6 +65,9 @@ interface SessionServiceAsync {
     fun items(): ItemServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
+    fun outcomeEvaluations(): OutcomeEvaluationServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
     fun events(): EventServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
@@ -72,9 +75,6 @@ interface SessionServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun turns(): TurnServiceAsync =
-        throw UnsupportedOperationException("Subservice is not supported by this implementation")
-
-    fun outcomeEvaluations(): OutcomeEvaluationServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -306,6 +306,11 @@ interface SessionServiceAsync {
                 "Subservice is not supported by this implementation"
             )
 
+        fun outcomeEvaluations(): OutcomeEvaluationServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
         fun events(): EventServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
@@ -317,11 +322,6 @@ interface SessionServiceAsync {
             )
 
         fun turns(): TurnServiceAsync.WithRawResponse =
-            throw UnsupportedOperationException(
-                "Subservice is not supported by this implementation"
-            )
-
-        fun outcomeEvaluations(): OutcomeEvaluationServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )
