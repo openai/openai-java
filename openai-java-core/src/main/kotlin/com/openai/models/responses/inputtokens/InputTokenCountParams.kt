@@ -75,6 +75,12 @@ private constructor(
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
+    /** @see Body.accessPrograms */
+    fun accessPrograms(): java.util.Optional<AccessPrograms> = body.accessPrograms()
+
+    /** @see Body.accessProgramsOrThrow */
+    fun accessProgramsOrThrow(): AccessPrograms = body.accessProgramsOrThrow()
+
     /** @see Body.conversation */
     fun conversation(): java.util.Optional<Conversation> = body.conversation()
 
@@ -146,6 +152,13 @@ private constructor(
 
     /** @see Body.truncationOrThrow */
     @Deprecated("deprecated") fun truncationOrThrow(): Truncation = body.truncationOrThrow()
+
+    /**
+     * Returns the raw JSON value of [accessPrograms].
+     *
+     * Unlike [accessPrograms], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    fun _accessPrograms(): JsonField<AccessPrograms> = body._accessPrograms()
 
     /**
      * Returns the raw JSON value of [conversation].
@@ -270,14 +283,30 @@ private constructor(
          *
          * This is generally only useful if you are already constructing the body separately.
          * Otherwise, it's more convenient to use the top-level setters instead:
+         * - [accessPrograms]
          * - [conversation]
          * - [input]
          * - [instructions]
          * - [model]
-         * - [parallelToolCalls]
          * - etc.
          */
         fun body(body: Body) = apply { this.body = body.toBuilder() }
+
+        /** Access-program settings to use when counting input tokens. */
+        fun accessPrograms(accessPrograms: AccessPrograms) = apply {
+            body.accessPrograms(accessPrograms)
+        }
+
+        /**
+         * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
+            body.accessPrograms(accessPrograms)
+        }
 
         /**
          * The conversation that this response belongs to. Items from this conversation are
@@ -846,6 +875,7 @@ private constructor(
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
     private constructor(
+        private val accessPrograms: JsonField<AccessPrograms>,
         private val conversation: JsonField<Conversation>,
         private val input: JsonField<Input>,
         private val instructions: JsonField<String>,
@@ -863,6 +893,9 @@ private constructor(
 
         @JsonCreator
         private constructor(
+            @JsonProperty("access_programs")
+            @ExcludeMissing
+            accessPrograms: JsonField<AccessPrograms> = JsonMissing.of(),
             @JsonProperty("conversation")
             @ExcludeMissing
             conversation: JsonField<Conversation> = JsonMissing.of(),
@@ -892,6 +925,7 @@ private constructor(
             @ExcludeMissing
             truncation: JsonField<Truncation> = JsonMissing.of(),
         ) : this(
+            accessPrograms,
             conversation,
             input,
             instructions,
@@ -906,6 +940,21 @@ private constructor(
             truncation,
             mutableMapOf(),
         )
+
+        /**
+         * Access-program settings to use when counting input tokens. Returns empty if the JSON
+         * property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun accessPrograms(): java.util.Optional<AccessPrograms> =
+            accessPrograms.getOptional("access_programs")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun accessProgramsOrThrow(): AccessPrograms = accessPrograms.getRequired("access_programs")
 
         /**
          * The conversation that this response belongs to. Items from this conversation are
@@ -1104,6 +1153,16 @@ private constructor(
         fun truncationOrThrow(): Truncation = truncation.getRequired("truncation")
 
         /**
+         * Returns the raw JSON value of [accessPrograms].
+         *
+         * Unlike [accessPrograms], this method doesn't throw if the JSON field has an unexpected
+         * type.
+         */
+        @JsonProperty("access_programs")
+        @ExcludeMissing
+        fun _accessPrograms(): JsonField<AccessPrograms> = accessPrograms
+
+        /**
          * Returns the raw JSON value of [conversation].
          *
          * Unlike [conversation], this method doesn't throw if the JSON field has an unexpected
@@ -1224,6 +1283,7 @@ private constructor(
         fun _allProperties(): Map<String, JsonValue> =
             collectAllProperties(
                 additionalProperties,
+                "access_programs" to this.accessPrograms,
                 "conversation" to this.conversation,
                 "input" to this.input,
                 "instructions" to this.instructions,
@@ -1257,6 +1317,7 @@ private constructor(
         /** A builder for [Body]. */
         class Builder internal constructor() {
 
+            private var accessPrograms: JsonField<AccessPrograms> = JsonMissing.of()
             private var conversation: JsonField<Conversation> = JsonMissing.of()
             private var input: JsonField<Input> = JsonMissing.of()
             private var instructions: JsonField<String> = JsonMissing.of()
@@ -1273,6 +1334,7 @@ private constructor(
 
             @JvmSynthetic
             internal fun from(body: Body) = apply {
+                accessPrograms = body.accessPrograms
                 conversation = body.conversation
                 input = body.input
                 instructions = body.instructions
@@ -1286,6 +1348,21 @@ private constructor(
                 tools = body.tools.map { it.toMutableList() }
                 truncation = body.truncation
                 additionalProperties = body.additionalProperties.toMutableMap()
+            }
+
+            /** Access-program settings to use when counting input tokens. */
+            fun accessPrograms(accessPrograms: AccessPrograms) =
+                accessPrograms(JsonField.of(accessPrograms))
+
+            /**
+             * Sets [Builder.accessPrograms] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.accessPrograms] with a well-typed [AccessPrograms]
+             * value instead. This method is primarily for setting the field to an undocumented or
+             * not yet supported value.
+             */
+            fun accessPrograms(accessPrograms: JsonField<AccessPrograms>) = apply {
+                this.accessPrograms = accessPrograms
             }
 
             /**
@@ -1816,6 +1893,7 @@ private constructor(
              */
             fun build(): Body =
                 Body(
+                    accessPrograms,
                     conversation,
                     input,
                     instructions,
@@ -1848,6 +1926,7 @@ private constructor(
                 return@apply
             }
 
+            accessPrograms().ifPresent { it.validate() }
             conversation().ifPresent { it.validate() }
             input().ifPresent { it.validate() }
             instructions()
@@ -1879,7 +1958,8 @@ private constructor(
          */
         @JvmSynthetic
         internal fun validity(): Int =
-            (conversation.asKnown().getOrNull()?.validity() ?: 0) +
+            (accessPrograms.asKnown().getOrNull()?.validity() ?: 0) +
+                (conversation.asKnown().getOrNull()?.validity() ?: 0) +
                 (input.asKnown().getOrNull()?.validity() ?: 0) +
                 (if (instructions.asKnown().isPresent) 1 else 0) +
                 (if (model.asKnown().isPresent) 1 else 0) +
@@ -1898,6 +1978,7 @@ private constructor(
             }
 
             return other is Body &&
+                accessPrograms == other.accessPrograms &&
                 conversation == other.conversation &&
                 input == other.input &&
                 instructions == other.instructions &&
@@ -1915,6 +1996,7 @@ private constructor(
 
         private val hashCode: Int by lazy {
             Objects.hash(
+                accessPrograms,
                 conversation,
                 input,
                 instructions,
@@ -1934,7 +2016,342 @@ private constructor(
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "Body{conversation=$conversation, input=$input, instructions=$instructions, model=$model, parallelToolCalls=$parallelToolCalls, personality=$personality, previousResponseId=$previousResponseId, reasoning=$reasoning, text=$text, toolChoice=$toolChoice, tools=$tools, truncation=$truncation, additionalProperties=$additionalProperties}"
+            "Body{accessPrograms=$accessPrograms, conversation=$conversation, input=$input, instructions=$instructions, model=$model, parallelToolCalls=$parallelToolCalls, personality=$personality, previousResponseId=$previousResponseId, reasoning=$reasoning, text=$text, toolChoice=$toolChoice, tools=$tools, truncation=$truncation, additionalProperties=$additionalProperties}"
+    }
+
+    /** Access-program settings to use when counting input tokens. */
+    class AccessPrograms
+    @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+    private constructor(
+        private val cyber: JsonField<Cyber>,
+        private val additionalProperties: MutableMap<String, JsonValue>,
+    ) {
+
+        @JsonCreator
+        private constructor(
+            @JsonProperty("cyber") @ExcludeMissing cyber: JsonField<Cyber> = JsonMissing.of()
+        ) : this(cyber, mutableMapOf())
+
+        /**
+         * The Cyber mode to use when counting input tokens. Use the same mode as your generation
+         * request. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If
+         * omitted, counting uses Standard and does not automatically select a Daybreak mode from
+         * the model or workspace access. Selecting a mode for counting does not authorize
+         * generation or grant access to that mode. A generation request independently applies its
+         * model and access requirements. Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun cyber(): java.util.Optional<Cyber> = cyber.getOptional("cyber")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun cyberOrThrow(): Cyber = cyber.getRequired("cyber")
+
+        /**
+         * Returns the raw JSON value of [cyber].
+         *
+         * Unlike [cyber], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("cyber") @ExcludeMissing fun _cyber(): JsonField<Cyber> = cyber
+
+        @JsonAnySetter
+        private fun putAdditionalProperty(key: String, value: JsonValue) {
+            additionalProperties.put(key, value)
+        }
+
+        /**
+         * Returns an immutable snapshot of all present JSON properties, including declared and
+         * additional properties.
+         *
+         * Keys use their JSON names. Declared properties take precedence over additional properties
+         * with the same name. Missing properties are omitted, while explicit nulls and unrecognized
+         * values are preserved.
+         */
+        fun _allProperties(): Map<String, JsonValue> =
+            collectAllProperties(additionalProperties, "cyber" to this.cyber)
+
+        @JvmSynthetic
+        internal fun _additionalProperties(): Map<String, JsonValue> =
+            Collections.unmodifiableMap(additionalProperties)
+
+        @JsonAnyGetter
+        @ExcludeMissing
+        private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+        fun toBuilder() = Builder().from(this)
+
+        companion object {
+
+            /** Returns a mutable builder for constructing an instance of [AccessPrograms]. */
+            @JvmStatic fun builder() = Builder()
+        }
+
+        /** A builder for [AccessPrograms]. */
+        class Builder internal constructor() {
+
+            private var cyber: JsonField<Cyber> = JsonMissing.of()
+            private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+            @JvmSynthetic
+            internal fun from(accessPrograms: AccessPrograms) = apply {
+                cyber = accessPrograms.cyber
+                additionalProperties = accessPrograms.additionalProperties.toMutableMap()
+            }
+
+            /**
+             * The Cyber mode to use when counting input tokens. Use the same mode as your
+             * generation request. Supported values are `standard`, `daybreak_blue`, and
+             * `daybreak_red`. If omitted, counting uses Standard and does not automatically select
+             * a Daybreak mode from the model or workspace access. Selecting a mode for counting
+             * does not authorize generation or grant access to that mode. A generation request
+             * independently applies its model and access requirements.
+             */
+            fun cyber(cyber: Cyber) = cyber(JsonField.of(cyber))
+
+            /**
+             * Sets [Builder.cyber] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.cyber] with a well-typed [Cyber] value instead. This
+             * method is primarily for setting the field to an undocumented or not yet supported
+             * value.
+             */
+            fun cyber(cyber: JsonField<Cyber>) = apply { this.cyber = cyber }
+
+            fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.clear()
+                putAllAdditionalProperties(additionalProperties)
+            }
+
+            fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                additionalProperties.put(key, value)
+            }
+
+            fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                this.additionalProperties.putAll(additionalProperties)
+            }
+
+            fun removeAdditionalProperty(key: String) = apply { additionalProperties.remove(key) }
+
+            fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                keys.forEach(::removeAdditionalProperty)
+            }
+
+            /**
+             * Returns an immutable instance of [AccessPrograms].
+             *
+             * Further updates to this [Builder] will not mutate the returned instance.
+             */
+            fun build(): AccessPrograms = AccessPrograms(cyber, additionalProperties.toMutableMap())
+        }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): AccessPrograms = apply {
+            if (validated) {
+                return@apply
+            }
+
+            cyber().ifPresent { it.validate() }
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = (cyber.asKnown().getOrNull()?.validity() ?: 0)
+
+        /**
+         * The Cyber mode to use when counting input tokens. Use the same mode as your generation
+         * request. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If
+         * omitted, counting uses Standard and does not automatically select a Daybreak mode from
+         * the model or workspace access. Selecting a mode for counting does not authorize
+         * generation or grant access to that mode. A generation request independently applies its
+         * model and access requirements.
+         */
+        class Cyber @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+            /**
+             * Returns this class instance's raw value.
+             *
+             * This is usually only useful if this instance was deserialized from data that doesn't
+             * match any known member, and you want to know that value. For example, if the SDK is
+             * on an older version than the API, then the API may respond with new members that the
+             * SDK is unaware of.
+             */
+            @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+            companion object {
+
+                @JvmField val STANDARD = of("standard")
+
+                @JvmField val DAYBREAK_BLUE = of("daybreak_blue")
+
+                @JvmField val DAYBREAK_RED = of("daybreak_red")
+
+                @JvmStatic fun of(value: String) = Cyber(JsonField.of(value))
+            }
+
+            /** An enum containing [Cyber]'s known values. */
+            enum class Known {
+                STANDARD,
+                DAYBREAK_BLUE,
+                DAYBREAK_RED,
+            }
+
+            /**
+             * An enum containing [Cyber]'s known values, as well as an [_UNKNOWN] member.
+             *
+             * An instance of [Cyber] can contain an unknown value in a couple of cases:
+             * - It was deserialized from data that doesn't match any known member. For example, if
+             *   the SDK is on an older version than the API, then the API may respond with new
+             *   members that the SDK is unaware of.
+             * - It was constructed with an arbitrary value using the [of] method.
+             */
+            enum class Value {
+                STANDARD,
+                DAYBREAK_BLUE,
+                DAYBREAK_RED,
+                /**
+                 * An enum member indicating that [Cyber] was instantiated with an unknown value.
+                 */
+                _UNKNOWN,
+            }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value, or
+             * [Value._UNKNOWN] if the class was instantiated with an unknown value.
+             *
+             * Use the [known] method instead if you're certain the value is always known or if you
+             * want to throw for the unknown case.
+             */
+            fun value(): Value =
+                when (this) {
+                    STANDARD -> Value.STANDARD
+                    DAYBREAK_BLUE -> Value.DAYBREAK_BLUE
+                    DAYBREAK_RED -> Value.DAYBREAK_RED
+                    else -> Value._UNKNOWN
+                }
+
+            /**
+             * Returns an enum member corresponding to this class instance's value.
+             *
+             * Use the [value] method instead if you're uncertain the value is always known and
+             * don't want to throw for the unknown case.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+             *   member.
+             */
+            fun known(): Known =
+                when (this) {
+                    STANDARD -> Known.STANDARD
+                    DAYBREAK_BLUE -> Known.DAYBREAK_BLUE
+                    DAYBREAK_RED -> Known.DAYBREAK_RED
+                    else -> throw OpenAIInvalidDataException("Unknown Cyber: $value")
+                }
+
+            /**
+             * Returns this class instance's primitive wire representation.
+             *
+             * This differs from the [toString] method because that method is primarily for
+             * debugging and generally doesn't throw.
+             *
+             * @throws OpenAIInvalidDataException if this class instance's value does not have the
+             *   expected primitive type.
+             */
+            fun asString(): String =
+                _value().asString().orElseThrow {
+                    OpenAIInvalidDataException("Value is not a String")
+                }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Cyber = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                known()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Cyber && value == other.value
+            }
+
+            override fun hashCode() = value.hashCode()
+
+            override fun toString() = value.toString()
+        }
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is AccessPrograms &&
+                cyber == other.cyber &&
+                additionalProperties == other.additionalProperties
+        }
+
+        private val hashCode: Int by lazy { Objects.hash(cyber, additionalProperties) }
+
+        override fun hashCode(): Int = hashCode
+
+        override fun toString() =
+            "AccessPrograms{cyber=$cyber, additionalProperties=$additionalProperties}"
     }
 
     /**

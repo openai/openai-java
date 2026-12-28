@@ -72,15 +72,15 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     private val items: ItemService by lazy { ItemServiceImpl(clientOptions) }
 
+    private val outcomeEvaluations: OutcomeEvaluationService by lazy {
+        OutcomeEvaluationServiceImpl(clientOptions)
+    }
+
     private val events: EventService by lazy { EventServiceImpl(clientOptions) }
 
     private val traces: TraceService by lazy { TraceServiceImpl(clientOptions) }
 
     private val turns: TurnService by lazy { TurnServiceImpl(clientOptions) }
-
-    private val outcomeEvaluations: OutcomeEvaluationService by lazy {
-        OutcomeEvaluationServiceImpl(clientOptions)
-    }
 
     override fun stream(
         params: AgentSessionStreamParams,
@@ -103,13 +103,13 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
     override fun items(): ItemService = items
 
+    override fun outcomeEvaluations(): OutcomeEvaluationService = outcomeEvaluations
+
     override fun events(): EventService = events
 
     override fun traces(): TraceService = traces
 
     override fun turns(): TurnService = turns
-
-    override fun outcomeEvaluations(): OutcomeEvaluationService = outcomeEvaluations
 
     override fun create(params: SessionCreateParams, requestOptions: RequestOptions): AgentSession =
         // post /agents/sessions
@@ -184,6 +184,10 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
             ItemServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
+        private val outcomeEvaluations: OutcomeEvaluationService.WithRawResponse by lazy {
+            OutcomeEvaluationServiceImpl.WithRawResponseImpl(clientOptions)
+        }
+
         private val events: EventService.WithRawResponse by lazy {
             EventServiceImpl.WithRawResponseImpl(clientOptions)
         }
@@ -194,10 +198,6 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
         private val turns: TurnService.WithRawResponse by lazy {
             TurnServiceImpl.WithRawResponseImpl(clientOptions)
-        }
-
-        private val outcomeEvaluations: OutcomeEvaluationService.WithRawResponse by lazy {
-            OutcomeEvaluationServiceImpl.WithRawResponseImpl(clientOptions)
         }
 
         override fun withOptions(
@@ -213,14 +213,14 @@ class SessionServiceImpl internal constructor(private val clientOptions: ClientO
 
         override fun items(): ItemService.WithRawResponse = items
 
+        override fun outcomeEvaluations(): OutcomeEvaluationService.WithRawResponse =
+            outcomeEvaluations
+
         override fun events(): EventService.WithRawResponse = events
 
         override fun traces(): TraceService.WithRawResponse = traces
 
         override fun turns(): TurnService.WithRawResponse = turns
-
-        override fun outcomeEvaluations(): OutcomeEvaluationService.WithRawResponse =
-            outcomeEvaluations
 
         private val createHandler: Handler<AgentSession> =
             jsonHandler(clientOptions.jsonMapper, AgentSession::class.javaObjectType)

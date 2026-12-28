@@ -20,7 +20,10 @@ internal class SessionConfigTest {
                     SessionConfig.Audio.builder()
                         .audioPcmFormat(AudioFormat.AudioPcm.Rate._16000)
                         .output(
-                            SessionConfig.Audio.Output.builder().voice(BuiltInVoice.ALLOY).build()
+                            SessionConfig.Audio.Output.builder()
+                                .gainDb(0.0)
+                                .voice(BuiltInVoice.ALLOY)
+                                .build()
                         )
                         .build()
                 )
@@ -80,7 +83,12 @@ internal class SessionConfigTest {
             .contains(
                 SessionConfig.Audio.builder()
                     .audioPcmFormat(AudioFormat.AudioPcm.Rate._16000)
-                    .output(SessionConfig.Audio.Output.builder().voice(BuiltInVoice.ALLOY).build())
+                    .output(
+                        SessionConfig.Audio.Output.builder()
+                            .gainDb(0.0)
+                            .voice(BuiltInVoice.ALLOY)
+                            .build()
+                    )
                     .build()
             )
         assertThat(sessionConfig.client())

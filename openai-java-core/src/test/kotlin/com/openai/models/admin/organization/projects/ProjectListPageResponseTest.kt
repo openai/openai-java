@@ -18,6 +18,11 @@ internal class ProjectListPageResponseTest {
                     Project.builder()
                         .id("id")
                         .createdAt(0L)
+                        .accessPrograms(
+                            Project.AccessPrograms.builder()
+                                .cyber(Project.AccessPrograms.Cyber.STANDARD)
+                                .build()
+                        )
                         .archivedAt(0L)
                         .externalKeyId("external_key_id")
                         .name("name")
@@ -35,6 +40,11 @@ internal class ProjectListPageResponseTest {
                 Project.builder()
                     .id("id")
                     .createdAt(0L)
+                    .accessPrograms(
+                        Project.AccessPrograms.builder()
+                            .cyber(Project.AccessPrograms.Cyber.STANDARD)
+                            .build()
+                    )
                     .archivedAt(0L)
                     .externalKeyId("external_key_id")
                     .name("name")

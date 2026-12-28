@@ -2,20 +2,43 @@
 
 package com.openai.models.models
 
+import com.fasterxml.jackson.annotation.JsonCreator
+import com.openai.core.Enum
+import com.openai.core.JsonField
 import com.openai.core.Params
 import com.openai.core.http.Headers
 import com.openai.core.http.QueryParams
+import com.openai.errors.OpenAIInvalidDataException
 import java.util.Objects
+import java.util.Optional
+import kotlin.jvm.optionals.getOrNull
 
-/**
- * Lists the currently available models, and provides basic information about each one such as the
- * owner and availability.
- */
+/** Lists the models available to your organization. */
 class ModelListParams
 private constructor(
+    private val after: String?,
+    private val limit: Long?,
+    private val order: Order?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /**
+     * Pass the previous page's last_id to continue when has_more is true. Each request uses the
+     * current catalog and permissions. If the model is no longer visible, the request returns a 400
+     * error. Omit after to restart from the beginning.
+     */
+    fun after(): Optional<String> = Optional.ofNullable(after)
+
+    /** Maximum number of models to return. Defaults to 10,000. */
+    fun limit(): Optional<Long> = Optional.ofNullable(limit)
+
+    /**
+     * Sort by creation time. Use `desc` for newest first (the default) or `asc` for oldest first.
+     * Exact ties are ordered by model ID in the same direction. Keep the same order when
+     * continuing.
+     */
+    fun order(): Optional<Order> = Optional.ofNullable(order)
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -36,14 +59,53 @@ private constructor(
     /** A builder for [ModelListParams]. */
     class Builder internal constructor() {
 
+        private var after: String? = null
+        private var limit: Long? = null
+        private var order: Order? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         @JvmSynthetic
         internal fun from(modelListParams: ModelListParams) = apply {
+            after = modelListParams.after
+            limit = modelListParams.limit
+            order = modelListParams.order
             additionalHeaders = modelListParams.additionalHeaders.toBuilder()
             additionalQueryParams = modelListParams.additionalQueryParams.toBuilder()
         }
+
+        /**
+         * Pass the previous page's last_id to continue when has_more is true. Each request uses the
+         * current catalog and permissions. If the model is no longer visible, the request returns a
+         * 400 error. Omit after to restart from the beginning.
+         */
+        fun after(after: String?) = apply { this.after = after }
+
+        /** Alias for calling [Builder.after] with `after.orElse(null)`. */
+        fun after(after: Optional<String>) = after(after.getOrNull())
+
+        /** Maximum number of models to return. Defaults to 10,000. */
+        fun limit(limit: Long?) = apply { this.limit = limit }
+
+        /**
+         * Alias for [Builder.limit].
+         *
+         * This unboxed primitive overload exists for backwards compatibility.
+         */
+        fun limit(limit: Long) = limit(limit as Long?)
+
+        /** Alias for calling [Builder.limit] with `limit.orElse(null)`. */
+        fun limit(limit: Optional<Long>) = limit(limit.getOrNull())
+
+        /**
+         * Sort by creation time. Use `desc` for newest first (the default) or `asc` for oldest
+         * first. Exact ties are ordered by model ID in the same direction. Keep the same order when
+         * continuing.
+         */
+        fun order(order: Order?) = apply { this.order = order }
+
+        /** Alias for calling [Builder.order] with `order.orElse(null)`. */
+        fun order(order: Optional<Order>) = order(order.getOrNull())
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -149,12 +211,165 @@ private constructor(
          * Further updates to this [Builder] will not mutate the returned instance.
          */
         fun build(): ModelListParams =
-            ModelListParams(additionalHeaders.build(), additionalQueryParams.build())
+            ModelListParams(
+                after,
+                limit,
+                order,
+                additionalHeaders.build(),
+                additionalQueryParams.build(),
+            )
     }
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                after?.let { put("after", it) }
+                limit?.let { put("limit", it.toString()) }
+                order?.let { put("order", it.toString()) }
+                putAll(additionalQueryParams)
+            }
+            .build()
+
+    /**
+     * Sort by creation time. Use `desc` for newest first (the default) or `asc` for oldest first.
+     * Exact ties are ordered by model ID in the same direction. Keep the same order when
+     * continuing.
+     */
+    class Order @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
+
+        /**
+         * Returns this class instance's raw value.
+         *
+         * This is usually only useful if this instance was deserialized from data that doesn't
+         * match any known member, and you want to know that value. For example, if the SDK is on an
+         * older version than the API, then the API may respond with new members that the SDK is
+         * unaware of.
+         */
+        @com.fasterxml.jackson.annotation.JsonValue fun _value(): JsonField<String> = value
+
+        companion object {
+
+            @JvmField val ASC = of("asc")
+
+            @JvmField val DESC = of("desc")
+
+            @JvmStatic fun of(value: String) = Order(JsonField.of(value))
+        }
+
+        /** An enum containing [Order]'s known values. */
+        enum class Known {
+            ASC,
+            DESC,
+        }
+
+        /**
+         * An enum containing [Order]'s known values, as well as an [_UNKNOWN] member.
+         *
+         * An instance of [Order] can contain an unknown value in a couple of cases:
+         * - It was deserialized from data that doesn't match any known member. For example, if the
+         *   SDK is on an older version than the API, then the API may respond with new members that
+         *   the SDK is unaware of.
+         * - It was constructed with an arbitrary value using the [of] method.
+         */
+        enum class Value {
+            ASC,
+            DESC,
+            /** An enum member indicating that [Order] was instantiated with an unknown value. */
+            _UNKNOWN,
+        }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value, or [Value._UNKNOWN]
+         * if the class was instantiated with an unknown value.
+         *
+         * Use the [known] method instead if you're certain the value is always known or if you want
+         * to throw for the unknown case.
+         */
+        fun value(): Value =
+            when (this) {
+                ASC -> Value.ASC
+                DESC -> Value.DESC
+                else -> Value._UNKNOWN
+            }
+
+        /**
+         * Returns an enum member corresponding to this class instance's value.
+         *
+         * Use the [value] method instead if you're uncertain the value is always known and don't
+         * want to throw for the unknown case.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value is a not a known
+         *   member.
+         */
+        fun known(): Known =
+            when (this) {
+                ASC -> Known.ASC
+                DESC -> Known.DESC
+                else -> throw OpenAIInvalidDataException("Unknown Order: $value")
+            }
+
+        /**
+         * Returns this class instance's primitive wire representation.
+         *
+         * This differs from the [toString] method because that method is primarily for debugging
+         * and generally doesn't throw.
+         *
+         * @throws OpenAIInvalidDataException if this class instance's value does not have the
+         *   expected primitive type.
+         */
+        fun asString(): String =
+            _value().asString().orElseThrow { OpenAIInvalidDataException("Value is not a String") }
+
+        private var validated: Boolean = false
+
+        /**
+         * Validates that the types of all values in this object match their expected types
+         * recursively.
+         *
+         * This method is _not_ forwards compatible with new types from the API for existing fields.
+         *
+         * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+         *   expected type.
+         */
+        fun validate(): Order = apply {
+            if (validated) {
+                return@apply
+            }
+
+            known()
+            validated = true
+        }
+
+        fun isValid(): Boolean =
+            try {
+                validate()
+                true
+            } catch (e: OpenAIInvalidDataException) {
+                false
+            }
+
+        /**
+         * Returns a score indicating how many valid values are contained in this object
+         * recursively.
+         *
+         * Used for best match union deserialization.
+         */
+        @JvmSynthetic internal fun validity(): Int = if (value() == Value._UNKNOWN) 0 else 1
+
+        override fun equals(other: Any?): Boolean {
+            if (this === other) {
+                return true
+            }
+
+            return other is Order && value == other.value
+        }
+
+        override fun hashCode() = value.hashCode()
+
+        override fun toString() = value.toString()
+    }
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -162,12 +377,16 @@ private constructor(
         }
 
         return other is ModelListParams &&
+            after == other.after &&
+            limit == other.limit &&
+            order == other.order &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(after, limit, order, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "ModelListParams{additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "ModelListParams{after=$after, limit=$limit, order=$order, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

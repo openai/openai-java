@@ -253,6 +253,9 @@ private constructor(
             /** The organization has reached a usage, plan, or billing limit. */
             @JvmField val USAGE_LIMIT_EXCEEDED = of("usage_limit_exceeded")
 
+            /** The API key has reached its enforced spend limit. */
+            @JvmField val API_KEY_SPEND_LIMIT_EXCEEDED = of("api_key_spend_limit_exceeded")
+
             /** The project has reached its enforced spend limit. */
             @JvmField val PROJECT_SPEND_LIMIT_EXCEEDED = of("project_spend_limit_exceeded")
 
@@ -284,6 +287,9 @@ private constructor(
 
             /** The request was blocked by the safety systems. */
             @JvmField val MISALIGNMENT_POLICY_VIOLATION = of("misalignment_policy_violation")
+
+            /** Audio input is unavailable for the organization. */
+            @JvmField val AUDIO_INPUT_UNAVAILABLE = of("audio_input_unavailable")
 
             /** The request could not connect to the model service. */
             @JvmField val CONNECTION_FAILED = of("connection_failed")
@@ -328,6 +334,8 @@ private constructor(
             SESSION_BUDGET_EXCEEDED,
             /** The organization has reached a usage, plan, or billing limit. */
             USAGE_LIMIT_EXCEEDED,
+            /** The API key has reached its enforced spend limit. */
+            API_KEY_SPEND_LIMIT_EXCEEDED,
             /** The project has reached its enforced spend limit. */
             PROJECT_SPEND_LIMIT_EXCEEDED,
             /** The organization has reached its enforced spend limit. */
@@ -348,6 +356,8 @@ private constructor(
             CYBER_POLICY,
             /** The request was blocked by the safety systems. */
             MISALIGNMENT_POLICY_VIOLATION,
+            /** Audio input is unavailable for the organization. */
+            AUDIO_INPUT_UNAVAILABLE,
             /** The request could not connect to the model service. */
             CONNECTION_FAILED,
             /** The model service encountered an unexpected error. */
@@ -388,6 +398,8 @@ private constructor(
             SESSION_BUDGET_EXCEEDED,
             /** The organization has reached a usage, plan, or billing limit. */
             USAGE_LIMIT_EXCEEDED,
+            /** The API key has reached its enforced spend limit. */
+            API_KEY_SPEND_LIMIT_EXCEEDED,
             /** The project has reached its enforced spend limit. */
             PROJECT_SPEND_LIMIT_EXCEEDED,
             /** The organization has reached its enforced spend limit. */
@@ -408,6 +420,8 @@ private constructor(
             CYBER_POLICY,
             /** The request was blocked by the safety systems. */
             MISALIGNMENT_POLICY_VIOLATION,
+            /** Audio input is unavailable for the organization. */
+            AUDIO_INPUT_UNAVAILABLE,
             /** The request could not connect to the model service. */
             CONNECTION_FAILED,
             /** The model service encountered an unexpected error. */
@@ -445,6 +459,7 @@ private constructor(
                 MAX_OUTPUT_TOKENS -> Value.MAX_OUTPUT_TOKENS
                 SESSION_BUDGET_EXCEEDED -> Value.SESSION_BUDGET_EXCEEDED
                 USAGE_LIMIT_EXCEEDED -> Value.USAGE_LIMIT_EXCEEDED
+                API_KEY_SPEND_LIMIT_EXCEEDED -> Value.API_KEY_SPEND_LIMIT_EXCEEDED
                 PROJECT_SPEND_LIMIT_EXCEEDED -> Value.PROJECT_SPEND_LIMIT_EXCEEDED
                 ORGANIZATION_SPEND_LIMIT_EXCEEDED -> Value.ORGANIZATION_SPEND_LIMIT_EXCEEDED
                 ORGANIZATION_USAGE_LIMIT_EXCEEDED -> Value.ORGANIZATION_USAGE_LIMIT_EXCEEDED
@@ -455,6 +470,7 @@ private constructor(
                 SERVER_OVERLOADED -> Value.SERVER_OVERLOADED
                 CYBER_POLICY -> Value.CYBER_POLICY
                 MISALIGNMENT_POLICY_VIOLATION -> Value.MISALIGNMENT_POLICY_VIOLATION
+                AUDIO_INPUT_UNAVAILABLE -> Value.AUDIO_INPUT_UNAVAILABLE
                 CONNECTION_FAILED -> Value.CONNECTION_FAILED
                 SERVER_ERROR -> Value.SERVER_ERROR
                 AUTHENTICATION_ERROR -> Value.AUTHENTICATION_ERROR
@@ -483,6 +499,7 @@ private constructor(
                 MAX_OUTPUT_TOKENS -> Known.MAX_OUTPUT_TOKENS
                 SESSION_BUDGET_EXCEEDED -> Known.SESSION_BUDGET_EXCEEDED
                 USAGE_LIMIT_EXCEEDED -> Known.USAGE_LIMIT_EXCEEDED
+                API_KEY_SPEND_LIMIT_EXCEEDED -> Known.API_KEY_SPEND_LIMIT_EXCEEDED
                 PROJECT_SPEND_LIMIT_EXCEEDED -> Known.PROJECT_SPEND_LIMIT_EXCEEDED
                 ORGANIZATION_SPEND_LIMIT_EXCEEDED -> Known.ORGANIZATION_SPEND_LIMIT_EXCEEDED
                 ORGANIZATION_USAGE_LIMIT_EXCEEDED -> Known.ORGANIZATION_USAGE_LIMIT_EXCEEDED
@@ -493,6 +510,7 @@ private constructor(
                 SERVER_OVERLOADED -> Known.SERVER_OVERLOADED
                 CYBER_POLICY -> Known.CYBER_POLICY
                 MISALIGNMENT_POLICY_VIOLATION -> Known.MISALIGNMENT_POLICY_VIOLATION
+                AUDIO_INPUT_UNAVAILABLE -> Known.AUDIO_INPUT_UNAVAILABLE
                 CONNECTION_FAILED -> Known.CONNECTION_FAILED
                 SERVER_ERROR -> Known.SERVER_ERROR
                 AUTHENTICATION_ERROR -> Known.AUTHENTICATION_ERROR

@@ -20,6 +20,7 @@ internal class MediaSessionConfigTest {
                     MediaSessionConfig.Audio.builder()
                         .output(
                             MediaSessionConfig.Audio.Output.builder()
+                                .gainDb(0.0)
                                 .voice(BuiltInVoice.ALLOY)
                                 .build()
                         )
@@ -83,7 +84,10 @@ internal class MediaSessionConfigTest {
             .contains(
                 MediaSessionConfig.Audio.builder()
                     .output(
-                        MediaSessionConfig.Audio.Output.builder().voice(BuiltInVoice.ALLOY).build()
+                        MediaSessionConfig.Audio.Output.builder()
+                            .gainDb(0.0)
+                            .voice(BuiltInVoice.ALLOY)
+                            .build()
                     )
                     .build()
             )

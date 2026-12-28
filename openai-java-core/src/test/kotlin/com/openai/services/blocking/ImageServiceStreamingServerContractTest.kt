@@ -30,6 +30,7 @@ internal class ImageServiceStreamingServerContractTest {
                     .prompt("A cute baby sea otter wearing a beret")
                     .background(ImageEditParams.Background.TRANSPARENT)
                     .complexity(ImageEditParams.Complexity.LOW)
+                    .encryptedEditState("encrypted_edit_state")
                     .frameCount(2L)
                     .frameDurationMs(20L)
                     .inputFidelity(ImageEditParams.InputFidelity.HIGH)

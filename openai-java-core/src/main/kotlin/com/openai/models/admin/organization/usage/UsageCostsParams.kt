@@ -26,6 +26,7 @@ private constructor(
     private val groupBy: List<GroupBy>?,
     private val limit: Long?,
     private val lineItems: List<String>?,
+    private val modelFamilies: List<CostModelFamily>?,
     private val page: String?,
     private val projectIds: List<String>?,
     private val additionalHeaders: Headers,
@@ -53,11 +54,15 @@ private constructor(
 
     /**
      * Group the costs by the specified fields. Supported fields include `project_id`, `user_id`,
-     * `line_item`, `api_key_id`, `api_source`, and `completion_window`. Support for combining
-     * `user_id` with `project_id` grouping or the `project_ids` filter depends on the organization
-     * and requested time range. Unsupported combinations return HTTP 400. When grouped by
-     * `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled` for
-     * all other activity. Without source grouping, `api_source` is null. When grouped by
+     * `line_item`, `api_key_id`, `model_family`, `api_source`, and `completion_window`. Support for
+     * combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the
+     * organization and requested time range. Unsupported combinations return HTTP 400. When grouped
+     * by `api_source`, results use `agents_api` for attributed Agents API activity and `unlabeled`
+     * for all other activity. Without source grouping, `api_source` is null. When grouped by
+     * `model_family`, results include the billing reporting-family label. Charges without a mapping
+     * remain in the null family group so totals still reconcile. Without family grouping,
+     * `model_family` is null, including when a family filter is used. Family names may be added
+     * over time; clients should accept names they do not recognize. When grouped by
      * `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or applicable
      * window is available. Without window grouping, `completion_window` is null. Unlabeled does not
      * imply Standard traffic. The field may be omitted when completion-window reporting is
@@ -78,6 +83,15 @@ private constructor(
      * `line_item` value, for example `gpt-6.3-astra, input_tokens`.
      */
     fun lineItems(): Optional<List<String>> = Optional.ofNullable(lineItems)
+
+    /**
+     * Filter by exact billing reporting-family names. Pass one name or repeat model_families[] for
+     * multiple names; any listed name may match, and other filters still apply. Unknown nonempty
+     * names match no records. Omit for all families. Empty strings, empty arrays, and empty array
+     * entries are invalid. Wildcards, aliases, and a selector for the null family are not
+     * supported.
+     */
+    fun modelFamilies(): Optional<List<CostModelFamily>> = Optional.ofNullable(modelFamilies)
 
     /**
      * A cursor for use in pagination. Corresponding to the `next_page` field from the previous
@@ -120,6 +134,7 @@ private constructor(
         private var groupBy: MutableList<GroupBy>? = null
         private var limit: Long? = null
         private var lineItems: MutableList<String>? = null
+        private var modelFamilies: MutableList<CostModelFamily>? = null
         private var page: String? = null
         private var projectIds: MutableList<String>? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
@@ -135,6 +150,7 @@ private constructor(
             groupBy = usageCostsParams.groupBy?.toMutableList()
             limit = usageCostsParams.limit
             lineItems = usageCostsParams.lineItems?.toMutableList()
+            modelFamilies = usageCostsParams.modelFamilies?.toMutableList()
             page = usageCostsParams.page
             projectIds = usageCostsParams.projectIds?.toMutableList()
             additionalHeaders = usageCostsParams.additionalHeaders.toBuilder()
@@ -195,17 +211,21 @@ private constructor(
 
         /**
          * Group the costs by the specified fields. Supported fields include `project_id`,
-         * `user_id`, `line_item`, `api_key_id`, `api_source`, and `completion_window`. Support for
-         * combining `user_id` with `project_id` grouping or the `project_ids` filter depends on the
-         * organization and requested time range. Unsupported combinations return HTTP 400. When
-         * grouped by `api_source`, results use `agents_api` for attributed Agents API activity and
-         * `unlabeled` for all other activity. Without source grouping, `api_source` is null. When
-         * grouped by `completion_window`, results use `2h`, `8h`, or `unlabeled` when no known or
-         * applicable window is available. Without window grouping, `completion_window` is null.
-         * Unlabeled does not imply Standard traffic. The field may be omitted when
-         * completion-window reporting is unavailable. Batch's 24h window and legacy Flex scheduling
-         * are not included. Existing line item names and exact-name filters are unchanged. Keep the
-         * same grouping and filters when following `next_page`.
+         * `user_id`, `line_item`, `api_key_id`, `model_family`, `api_source`, and
+         * `completion_window`. Support for combining `user_id` with `project_id` grouping or the
+         * `project_ids` filter depends on the organization and requested time range. Unsupported
+         * combinations return HTTP 400. When grouped by `api_source`, results use `agents_api` for
+         * attributed Agents API activity and `unlabeled` for all other activity. Without source
+         * grouping, `api_source` is null. When grouped by `model_family`, results include the
+         * billing reporting-family label. Charges without a mapping remain in the null family group
+         * so totals still reconcile. Without family grouping, `model_family` is null, including
+         * when a family filter is used. Family names may be added over time; clients should accept
+         * names they do not recognize. When grouped by `completion_window`, results use `2h`, `8h`,
+         * or `unlabeled` when no known or applicable window is available. Without window grouping,
+         * `completion_window` is null. Unlabeled does not imply Standard traffic. The field may be
+         * omitted when completion-window reporting is unavailable. Batch's 24h window and legacy
+         * Flex scheduling are not included. Existing line item names and exact-name filters are
+         * unchanged. Keep the same grouping and filters when following `next_page`.
          */
         fun groupBy(groupBy: List<GroupBy>?) = apply { this.groupBy = groupBy?.toMutableList() }
 
@@ -255,6 +275,30 @@ private constructor(
          */
         fun addLineItem(lineItem: String) = apply {
             lineItems = (lineItems ?: mutableListOf()).apply { add(lineItem) }
+        }
+
+        /**
+         * Filter by exact billing reporting-family names. Pass one name or repeat model_families[]
+         * for multiple names; any listed name may match, and other filters still apply. Unknown
+         * nonempty names match no records. Omit for all families. Empty strings, empty arrays, and
+         * empty array entries are invalid. Wildcards, aliases, and a selector for the null family
+         * are not supported.
+         */
+        fun modelFamilies(modelFamilies: List<CostModelFamily>?) = apply {
+            this.modelFamilies = modelFamilies?.toMutableList()
+        }
+
+        /** Alias for calling [Builder.modelFamilies] with `modelFamilies.orElse(null)`. */
+        fun modelFamilies(modelFamilies: Optional<List<CostModelFamily>>) =
+            modelFamilies(modelFamilies.getOrNull())
+
+        /**
+         * Adds a single [CostModelFamily] to [modelFamilies].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addModelFamily(modelFamily: CostModelFamily) = apply {
+            modelFamilies = (modelFamilies ?: mutableListOf()).apply { add(modelFamily) }
         }
 
         /**
@@ -403,6 +447,7 @@ private constructor(
                 groupBy?.toImmutable(),
                 limit,
                 lineItems?.toImmutable(),
+                modelFamilies?.toImmutable(),
                 page,
                 projectIds?.toImmutable(),
                 additionalHeaders.build(),
@@ -423,6 +468,10 @@ private constructor(
                 groupBy?.forEach { put("group_by[]", it.toString()) }
                 limit?.let { put("limit", it.toString()) }
                 lineItems?.forEach { put("line_items[]", it) }
+                require(modelFamilies == null || modelFamilies.size >= 1) {
+                    "modelFamilies must contain at least 1 item(s)"
+                }
+                modelFamilies?.forEach { put("model_families[]", it.toString()) }
                 page?.let { put("page", it) }
                 projectIds?.forEach { put("project_ids[]", it) }
                 putAll(additionalQueryParams)
@@ -724,6 +773,8 @@ private constructor(
 
             @JvmField val API_KEY_ID = of("api_key_id")
 
+            @JvmField val MODEL_FAMILY = of("model_family")
+
             @JvmField val API_SOURCE = of("api_source")
 
             @JvmField val COMPLETION_WINDOW = of("completion_window")
@@ -737,6 +788,7 @@ private constructor(
             USER_ID,
             LINE_ITEM,
             API_KEY_ID,
+            MODEL_FAMILY,
             API_SOURCE,
             COMPLETION_WINDOW,
         }
@@ -755,6 +807,7 @@ private constructor(
             USER_ID,
             LINE_ITEM,
             API_KEY_ID,
+            MODEL_FAMILY,
             API_SOURCE,
             COMPLETION_WINDOW,
             /** An enum member indicating that [GroupBy] was instantiated with an unknown value. */
@@ -774,6 +827,7 @@ private constructor(
                 USER_ID -> Value.USER_ID
                 LINE_ITEM -> Value.LINE_ITEM
                 API_KEY_ID -> Value.API_KEY_ID
+                MODEL_FAMILY -> Value.MODEL_FAMILY
                 API_SOURCE -> Value.API_SOURCE
                 COMPLETION_WINDOW -> Value.COMPLETION_WINDOW
                 else -> Value._UNKNOWN
@@ -794,6 +848,7 @@ private constructor(
                 USER_ID -> Known.USER_ID
                 LINE_ITEM -> Known.LINE_ITEM
                 API_KEY_ID -> Known.API_KEY_ID
+                MODEL_FAMILY -> Known.MODEL_FAMILY
                 API_SOURCE -> Known.API_SOURCE
                 COMPLETION_WINDOW -> Known.COMPLETION_WINDOW
                 else -> throw OpenAIInvalidDataException("Unknown GroupBy: $value")
@@ -874,6 +929,7 @@ private constructor(
             groupBy == other.groupBy &&
             limit == other.limit &&
             lineItems == other.lineItems &&
+            modelFamilies == other.modelFamilies &&
             page == other.page &&
             projectIds == other.projectIds &&
             additionalHeaders == other.additionalHeaders &&
@@ -890,6 +946,7 @@ private constructor(
             groupBy,
             limit,
             lineItems,
+            modelFamilies,
             page,
             projectIds,
             additionalHeaders,
@@ -897,5 +954,5 @@ private constructor(
         )
 
     override fun toString() =
-        "UsageCostsParams{startTime=$startTime, apiKeyIds=$apiKeyIds, apiSource=$apiSource, bucketWidth=$bucketWidth, endTime=$endTime, groupBy=$groupBy, limit=$limit, lineItems=$lineItems, page=$page, projectIds=$projectIds, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "UsageCostsParams{startTime=$startTime, apiKeyIds=$apiKeyIds, apiSource=$apiSource, bucketWidth=$bucketWidth, endTime=$endTime, groupBy=$groupBy, limit=$limit, lineItems=$lineItems, modelFamilies=$modelFamilies, page=$page, projectIds=$projectIds, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

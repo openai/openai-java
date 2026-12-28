@@ -12,6 +12,7 @@ import com.openai.models.admin.organization.projects.ProjectListPageAsync
 import com.openai.models.admin.organization.projects.ProjectListParams
 import com.openai.models.admin.organization.projects.ProjectRetrieveParams
 import com.openai.models.admin.organization.projects.ProjectUpdateParams
+import com.openai.services.async.admin.organization.projects.ApiKeyExpiryPolicyServiceAsync
 import com.openai.services.async.admin.organization.projects.ApiKeyServiceAsync
 import com.openai.services.async.admin.organization.projects.CertificateServiceAsync
 import com.openai.services.async.admin.organization.projects.DataRetentionServiceAsync
@@ -87,6 +88,9 @@ interface ProjectServiceAsync {
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     fun textWatermarking(): TextWatermarkingServiceAsync =
+        throw UnsupportedOperationException("Subservice is not supported by this implementation")
+
+    fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyServiceAsync =
         throw UnsupportedOperationException("Subservice is not supported by this implementation")
 
     /**
@@ -301,6 +305,11 @@ interface ProjectServiceAsync {
             )
 
         fun textWatermarking(): TextWatermarkingServiceAsync.WithRawResponse =
+            throw UnsupportedOperationException(
+                "Subservice is not supported by this implementation"
+            )
+
+        fun apiKeyExpiryPolicy(): ApiKeyExpiryPolicyServiceAsync.WithRawResponse =
             throw UnsupportedOperationException(
                 "Subservice is not supported by this implementation"
             )

@@ -230,8 +230,8 @@ private constructor(
     fun responseEvent(): Optional<ResponseEvent> = Optional.ofNullable(responseEvent)
 
     /**
-     * Reports cumulative Live audio usage and, when available, the most recent context-window
-     * usage. Delegated Responses token usage is reported separately in response.event events.
+     * Reports cumulative Live usage and, when available, the most recent context-window usage.
+     * Delegated Responses token usage is reported separately in response.event events.
      */
     fun sessionUsageUpdated(): Optional<SessionUsageUpdatedEvent> =
         Optional.ofNullable(sessionUsageUpdated)
@@ -486,8 +486,8 @@ private constructor(
     fun asResponseEvent(): ResponseEvent = responseEvent.getOrThrow("responseEvent")
 
     /**
-     * Reports cumulative Live audio usage and, when available, the most recent context-window
-     * usage. Delegated Responses token usage is reported separately in response.event events.
+     * Reports cumulative Live usage and, when available, the most recent context-window usage.
+     * Delegated Responses token usage is reported separately in response.event events.
      */
     fun asSessionUsageUpdated(): SessionUsageUpdatedEvent =
         sessionUsageUpdated.getOrThrow("sessionUsageUpdated")
@@ -1085,8 +1085,8 @@ private constructor(
             ForkServerEvent(responseEvent = responseEvent)
 
         /**
-         * Reports cumulative Live audio usage and, when available, the most recent context-window
-         * usage. Delegated Responses token usage is reported separately in response.event events.
+         * Reports cumulative Live usage and, when available, the most recent context-window usage.
+         * Delegated Responses token usage is reported separately in response.event events.
          */
         @JvmStatic
         fun ofSessionUsageUpdated(sessionUsageUpdated: SessionUsageUpdatedEvent) =
@@ -1318,8 +1318,8 @@ private constructor(
             unknown(JsonValue.from(responseEvent))
 
         /**
-         * Reports cumulative Live audio usage and, when available, the most recent context-window
-         * usage. Delegated Responses token usage is reported separately in response.event events.
+         * Reports cumulative Live usage and, when available, the most recent context-window usage.
+         * Delegated Responses token usage is reported separately in response.event events.
          */
         fun visitSessionUsageUpdated(sessionUsageUpdated: SessionUsageUpdatedEvent): T =
             unknown(JsonValue.from(sessionUsageUpdated))

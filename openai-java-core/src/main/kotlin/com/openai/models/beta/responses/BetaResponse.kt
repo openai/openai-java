@@ -399,8 +399,10 @@ private constructor(
     /**
      * What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the
      * output more random, while lower values like 0.2 will make it more focused and deterministic.
-     * We generally recommend altering this or `top_p` but not both. The schema requires this
-     * property. Returns empty if the JSON property is missing or null.
+     * We generally recommend altering this or `top_p` but not both. When creating a response or
+     * chat completion, omit `temperature` if your model and reasoning effort require the default of
+     * `1`. The schema requires this property. Returns empty if the JSON property is missing or
+     * null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -457,8 +459,12 @@ private constructor(
      * considers the results of the tokens with top_p probability mass. So 0.1 means only the tokens
      * comprising the top 10% probability mass are considered.
      *
-     * We generally recommend altering this or `temperature` but not both. The schema requires this
-     * property. Returns empty if the JSON property is missing or null.
+     * We generally recommend altering this or `temperature` but not both. The schema lists `1` as
+     * the default. When creating a response or chat completion, omit `top_p` to use the default for
+     * your model and API. Responses can reject an explicit `1` with reasoning enabled. Chat
+     * Completions can reject `0` even with reasoning disabled. See the
+     * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
+     * The schema requires this property. Returns empty if the JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
      */
@@ -599,11 +605,11 @@ private constructor(
     fun previousResponseIdOrThrow(): String = previousResponseId.getRequired("previous_response_id")
 
     /**
-     * Reference to a prompt template and its variables.
-     *
-     * This field is deprecated in favor of
-     * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-     * OpenAI scheduled the shutdown of saved prompts for November 30, 2026. Returns empty if the
+     * You can no longer use a saved prompt to create a response. If the API returns HTTP 400 with
+     * `error.code` set to `saved_prompts_deprecated` and `error.param` set to `prompt`,
+     * [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+     * Remove `prompt`, fill in the template variables, and send `model` and `input` explicitly.
+     * Preserve the message roles, instructions, tools, and other settings. Returns empty if the
      * JSON property is missing or null.
      *
      * @throws OpenAIInvalidDataException if the value has an unexpected type.
@@ -1855,7 +1861,9 @@ private constructor(
         /**
          * What sampling temperature to use, between 0 and 2. Higher values like 0.8 will make the
          * output more random, while lower values like 0.2 will make it more focused and
-         * deterministic. We generally recommend altering this or `top_p` but not both.
+         * deterministic. We generally recommend altering this or `top_p` but not both. When
+         * creating a response or chat completion, omit `temperature` if your model and reasoning
+         * effort require the default of `1`.
          */
         fun temperature(temperature: Double?) = temperature(JsonField.ofNullable(temperature))
 
@@ -2133,7 +2141,11 @@ private constructor(
          * considers the results of the tokens with top_p probability mass. So 0.1 means only the
          * tokens comprising the top 10% probability mass are considered.
          *
-         * We generally recommend altering this or `temperature` but not both.
+         * We generally recommend altering this or `temperature` but not both. The schema lists `1`
+         * as the default. When creating a response or chat completion, omit `top_p` to use the
+         * default for your model and API. Responses can reject an explicit `1` with reasoning
+         * enabled. Chat Completions can reject `0` even with reasoning disabled. See the
+         * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
          */
         fun topP(topP: Double?) = topP(JsonField.ofNullable(topP))
 
@@ -2366,11 +2378,11 @@ private constructor(
         }
 
         /**
-         * Reference to a prompt template and its variables.
-         *
-         * This field is deprecated in favor of
-         * [prompts in application code](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
-         * OpenAI scheduled the shutdown of saved prompts for November 30, 2026.
+         * You can no longer use a saved prompt to create a response. If the API returns HTTP 400
+         * with `error.code` set to `saved_prompts_deprecated` and `error.param` set to `prompt`,
+         * [move the prompt into your application](https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object).
+         * Remove `prompt`, fill in the template variables, and send `model` and `input` explicitly.
+         * Preserve the message roles, instructions, tools, and other settings.
          */
         @Deprecated("deprecated")
         fun prompt(prompt: BetaResponsePrompt?) = prompt(JsonField.ofNullable(prompt))
@@ -4555,6 +4567,8 @@ private constructor(
 
             @JvmField val GPT_6_CYBER = of("gpt-6-cyber")
 
+            @JvmField val GPT_6_2_CYBER = of("gpt-6.2-cyber")
+
             @JvmField val GPT_ROSALIND_RESEARCH = of("gpt-rosalind-research")
 
             @JvmField val GPT_6_ROSALIND = of("gpt-6-rosalind")
@@ -4947,6 +4961,7 @@ private constructor(
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,
             GPT_6_CYBER,
+            GPT_6_2_CYBER,
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
@@ -5335,6 +5350,7 @@ private constructor(
             GPT_DAYBREAK_RED_LATEST,
             GPT_5_6_CYBER,
             GPT_6_CYBER,
+            GPT_6_2_CYBER,
             GPT_ROSALIND_RESEARCH,
             GPT_6_ROSALIND,
             GPT_6_2_ASTRA_LAW,
@@ -5469,6 +5485,7 @@ private constructor(
                 GPT_DAYBREAK_RED_LATEST -> Value.GPT_DAYBREAK_RED_LATEST
                 GPT_5_6_CYBER -> Value.GPT_5_6_CYBER
                 GPT_6_CYBER -> Value.GPT_6_CYBER
+                GPT_6_2_CYBER -> Value.GPT_6_2_CYBER
                 GPT_ROSALIND_RESEARCH -> Value.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Value.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Value.GPT_6_2_ASTRA_LAW
@@ -5604,6 +5621,7 @@ private constructor(
                 GPT_DAYBREAK_RED_LATEST -> Known.GPT_DAYBREAK_RED_LATEST
                 GPT_5_6_CYBER -> Known.GPT_5_6_CYBER
                 GPT_6_CYBER -> Known.GPT_6_CYBER
+                GPT_6_2_CYBER -> Known.GPT_6_2_CYBER
                 GPT_ROSALIND_RESEARCH -> Known.GPT_ROSALIND_RESEARCH
                 GPT_6_ROSALIND -> Known.GPT_6_ROSALIND
                 GPT_6_2_ASTRA_LAW -> Known.GPT_6_2_ASTRA_LAW
@@ -12101,12 +12119,20 @@ private constructor(
         fun contextOrThrow(): Context = context.getRequired("context")
 
         /**
-         * Constrains effort on reasoning for reasoning models. Currently supported values are
-         * `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing reasoning effort
-         * can result in faster responses and fewer tokens used on reasoning in a response. Not all
-         * reasoning models support every value. See the
-         * [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-         * model-specific support. Returns empty if the JSON property is missing or null.
+         * Controls how much the model reasons. Lower effort can reduce latency and reasoning token
+         * use. Supported values and defaults depend on the model and API. Values can include
+         * `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
+         *
+         * The schema lists `medium` as the default. If you omit this field, the model's default can
+         * be `none`. If you need `medium`, set it explicitly when supported. A client that inserts
+         * `medium` can enable reasoning and cause the API to reject a custom `temperature` or
+         * `top_p`.
+         *
+         * When creating a response, use `reasoning.effort`. In Chat Completions, use
+         * `reasoning_effort`. The same model can accept `max` on Responses and reject it on Chat
+         * Completions. Chat Completions can reject an explicit `null`. See the
+         * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
+         * Returns empty if the JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -12155,7 +12181,9 @@ private constructor(
             generateSummary.getRequired("generate_summary")
 
         /**
-         * Controls the reasoning execution mode for the request.
+         * Controls the reasoning execution mode for the request. Some models support only
+         * `standard`. With those models, omit `reasoning.mode` to use the default. See
+         * [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
          *
          * When returned on a response, this is the effective execution mode. Returns empty if the
          * JSON property is missing or null.
@@ -12321,12 +12349,19 @@ private constructor(
             fun context(context: JsonField<Context>) = apply { this.context = context }
 
             /**
-             * Constrains effort on reasoning for reasoning models. Currently supported values are
-             * `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing reasoning
-             * effort can result in faster responses and fewer tokens used on reasoning in a
-             * response. Not all reasoning models support every value. See the
-             * [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-             * model-specific support.
+             * Controls how much the model reasons. Lower effort can reduce latency and reasoning
+             * token use. Supported values and defaults depend on the model and API. Values can
+             * include `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
+             *
+             * The schema lists `medium` as the default. If you omit this field, the model's default
+             * can be `none`. If you need `medium`, set it explicitly when supported. A client that
+             * inserts `medium` can enable reasoning and cause the API to reject a custom
+             * `temperature` or `top_p`.
+             *
+             * When creating a response, use `reasoning.effort`. In Chat Completions, use
+             * `reasoning_effort`. The same model can accept `max` on Responses and reject it on
+             * Chat Completions. Chat Completions can reject an explicit `null`. See the
+             * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
              */
             fun effort(effort: Effort?) = effort(JsonField.ofNullable(effort))
 
@@ -12385,7 +12420,9 @@ private constructor(
             }
 
             /**
-             * Controls the reasoning execution mode for the request.
+             * Controls the reasoning execution mode for the request. Some models support only
+             * `standard`. With those models, omit `reasoning.mode` to use the default. See
+             * [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
              *
              * When returned on a response, this is the effective execution mode.
              */
@@ -12669,12 +12706,19 @@ private constructor(
         }
 
         /**
-         * Constrains effort on reasoning for reasoning models. Currently supported values are
-         * `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`. Reducing reasoning effort
-         * can result in faster responses and fewer tokens used on reasoning in a response. Not all
-         * reasoning models support every value. See the
-         * [reasoning guide](https://developers.openai.com/api/docs/guides/reasoning) for
-         * model-specific support.
+         * Controls how much the model reasons. Lower effort can reduce latency and reasoning token
+         * use. Supported values and defaults depend on the model and API. Values can include
+         * `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, and `max`.
+         *
+         * The schema lists `medium` as the default. If you omit this field, the model's default can
+         * be `none`. If you need `medium`, set it explicitly when supported. A client that inserts
+         * `medium` can enable reasoning and cause the API to reject a custom `temperature` or
+         * `top_p`.
+         *
+         * When creating a response, use `reasoning.effort`. In Chat Completions, use
+         * `reasoning_effort`. The same model can accept `max` on Responses and reject it on Chat
+         * Completions. Chat Completions can reject an explicit `null`. See the
+         * [reasoning effort examples](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort).
          */
         class Effort @JsonCreator private constructor(private val value: JsonField<String>) : Enum {
 
@@ -13543,7 +13587,9 @@ private constructor(
         }
 
         /**
-         * Controls the reasoning execution mode for the request.
+         * Controls the reasoning execution mode for the request. Some models support only
+         * `standard`. With those models, omit `reasoning.mode` to use the default. See
+         * [reasoning modes](https://developers.openai.com/api/docs/guides/reasoning#reasoning-mode).
          *
          * When returned on a response, this is the effective execution mode.
          */

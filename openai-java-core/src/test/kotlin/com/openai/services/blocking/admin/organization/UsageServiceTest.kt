@@ -4,6 +4,7 @@ package com.openai.services.blocking.admin.organization
 
 import com.openai.TestServerExtension
 import com.openai.client.okhttp.OpenAIOkHttpClient
+import com.openai.models.admin.organization.usage.CostModelFamily
 import com.openai.models.admin.organization.usage.UsageAudioSpeechesParams
 import com.openai.models.admin.organization.usage.UsageAudioTranscriptionsParams
 import com.openai.models.admin.organization.usage.UsageCodeInterpreterSessionsParams
@@ -150,14 +151,15 @@ internal class UsageServiceTest {
         val response =
             usageService.costs(
                 UsageCostsParams.builder()
-                    .startTime(1796256000L)
+                    .startTime(1797465600L)
                     .addApiKeyId("string")
                     .apiSource(UsageCostsParams.ApiSource.AGENTS_API)
                     .bucketWidth(UsageCostsParams.BucketWidth._1D)
-                    .endTime(1796342400L)
+                    .endTime(1797552000L)
                     .addGroupBy(UsageCostsParams.GroupBy.PROJECT_ID)
                     .limit(0L)
                     .addLineItem("string")
+                    .addModelFamily(CostModelFamily.GPT_5_5)
                     .page("page")
                     .addProjectId("string")
                     .build()

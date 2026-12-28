@@ -16357,6 +16357,7 @@ private constructor(
     private constructor(
         private val id: JsonField<String>,
         private val changesRequested: JsonField<ChangesRequested>,
+        private val previous: JsonField<Previous>,
         private val additionalProperties: MutableMap<String, JsonValue>,
     ) {
 
@@ -16366,7 +16367,10 @@ private constructor(
             @JsonProperty("changes_requested")
             @ExcludeMissing
             changesRequested: JsonField<ChangesRequested> = JsonMissing.of(),
-        ) : this(id, changesRequested, mutableMapOf())
+            @JsonProperty("previous")
+            @ExcludeMissing
+            previous: JsonField<Previous> = JsonMissing.of(),
+        ) : this(id, changesRequested, previous, mutableMapOf())
 
         /**
          * The project ID. Returns empty if the JSON property is missing or null.
@@ -16382,8 +16386,11 @@ private constructor(
         fun idOrThrow(): String = id.getRequired("id")
 
         /**
-         * The payload used to update the project. Returns empty if the JSON property is missing or
-         * null.
+         * The payload used to update the project. For Daybreak access changes made in the
+         * dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new boolean
+         * settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each value with the
+         * same field in the event's `previous` object to see what changed. Returns empty if the
+         * JSON property is missing or null.
          *
          * @throws OpenAIInvalidDataException if the value has an unexpected type.
          */
@@ -16396,6 +16403,19 @@ private constructor(
          */
         fun changesRequestedOrThrow(): ChangesRequested =
             changesRequested.getRequired("changes_requested")
+
+        /**
+         * Returns empty if the JSON property is missing or null.
+         *
+         * @throws OpenAIInvalidDataException if the value has an unexpected type.
+         */
+        fun previous(): java.util.Optional<Previous> = previous.getOptional("previous")
+
+        /**
+         * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+         * invalid.
+         */
+        fun previousOrThrow(): Previous = previous.getRequired("previous")
 
         /**
          * Returns the raw JSON value of [id].
@@ -16413,6 +16433,13 @@ private constructor(
         @JsonProperty("changes_requested")
         @ExcludeMissing
         fun _changesRequested(): JsonField<ChangesRequested> = changesRequested
+
+        /**
+         * Returns the raw JSON value of [previous].
+         *
+         * Unlike [previous], this method doesn't throw if the JSON field has an unexpected type.
+         */
+        @JsonProperty("previous") @ExcludeMissing fun _previous(): JsonField<Previous> = previous
 
         @JsonAnySetter
         private fun putAdditionalProperty(key: String, value: JsonValue) {
@@ -16432,6 +16459,7 @@ private constructor(
                 additionalProperties,
                 "id" to this.id,
                 "changes_requested" to this.changesRequested,
+                "previous" to this.previous,
             )
 
         @JvmSynthetic
@@ -16455,12 +16483,14 @@ private constructor(
 
             private var id: JsonField<String> = JsonMissing.of()
             private var changesRequested: JsonField<ChangesRequested> = JsonMissing.of()
+            private var previous: JsonField<Previous> = JsonMissing.of()
             private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
             @JvmSynthetic
             internal fun from(projectUpdated: ProjectUpdated) = apply {
                 id = projectUpdated.id
                 changesRequested = projectUpdated.changesRequested
+                previous = projectUpdated.previous
                 additionalProperties = projectUpdated.additionalProperties.toMutableMap()
             }
 
@@ -16476,7 +16506,12 @@ private constructor(
              */
             fun id(id: JsonField<String>) = apply { this.id = id }
 
-            /** The payload used to update the project. */
+            /**
+             * The payload used to update the project. For Daybreak access changes made in the
+             * dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new boolean
+             * settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each value with
+             * the same field in the event's `previous` object to see what changed.
+             */
             fun changesRequested(changesRequested: ChangesRequested) =
                 changesRequested(JsonField.of(changesRequested))
 
@@ -16490,6 +16525,17 @@ private constructor(
             fun changesRequested(changesRequested: JsonField<ChangesRequested>) = apply {
                 this.changesRequested = changesRequested
             }
+
+            fun previous(previous: Previous) = previous(JsonField.of(previous))
+
+            /**
+             * Sets [Builder.previous] to an arbitrary JSON value.
+             *
+             * You should usually call [Builder.previous] with a well-typed [Previous] value
+             * instead. This method is primarily for setting the field to an undocumented or not yet
+             * supported value.
+             */
+            fun previous(previous: JsonField<Previous>) = apply { this.previous = previous }
 
             fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
                 this.additionalProperties.clear()
@@ -16516,7 +16562,7 @@ private constructor(
              * Further updates to this [Builder] will not mutate the returned instance.
              */
             fun build(): ProjectUpdated =
-                ProjectUpdated(id, changesRequested, additionalProperties.toMutableMap())
+                ProjectUpdated(id, changesRequested, previous, additionalProperties.toMutableMap())
         }
 
         private var validated: Boolean = false
@@ -16537,6 +16583,7 @@ private constructor(
 
             id()
             changesRequested().ifPresent { it.validate() }
+            previous().ifPresent { it.validate() }
             validated = true
         }
 
@@ -16557,20 +16604,64 @@ private constructor(
         @JvmSynthetic
         internal fun validity(): Int =
             (if (id.asKnown().isPresent) 1 else 0) +
-                (changesRequested.asKnown().getOrNull()?.validity() ?: 0)
+                (changesRequested.asKnown().getOrNull()?.validity() ?: 0) +
+                (previous.asKnown().getOrNull()?.validity() ?: 0)
 
-        /** The payload used to update the project. */
+        /**
+         * The payload used to update the project. For Daybreak access changes made in the
+         * dashboard, `daybreak_blue_enabled` and `daybreak_red_enabled` are the new boolean
+         * settings. Enabling Daybreak Red also enables Daybreak Blue. Compare each value with the
+         * same field in the event's `previous` object to see what changed.
+         */
         class ChangesRequested
         @JsonCreator(mode = JsonCreator.Mode.DISABLED)
         private constructor(
+            private val daybreakBlueEnabled: JsonField<Boolean>,
+            private val daybreakRedEnabled: JsonField<Boolean>,
             private val title: JsonField<String>,
             private val additionalProperties: MutableMap<String, JsonValue>,
         ) {
 
             @JsonCreator
             private constructor(
-                @JsonProperty("title") @ExcludeMissing title: JsonField<String> = JsonMissing.of()
-            ) : this(title, mutableMapOf())
+                @JsonProperty("daybreak_blue_enabled")
+                @ExcludeMissing
+                daybreakBlueEnabled: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("daybreak_red_enabled")
+                @ExcludeMissing
+                daybreakRedEnabled: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("title") @ExcludeMissing title: JsonField<String> = JsonMissing.of(),
+            ) : this(daybreakBlueEnabled, daybreakRedEnabled, title, mutableMapOf())
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun daybreakBlueEnabled(): java.util.Optional<Boolean> =
+                daybreakBlueEnabled.getOptional("daybreak_blue_enabled")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun daybreakBlueEnabledOrThrow(): Boolean =
+                daybreakBlueEnabled.getRequired("daybreak_blue_enabled")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun daybreakRedEnabled(): java.util.Optional<Boolean> =
+                daybreakRedEnabled.getOptional("daybreak_red_enabled")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun daybreakRedEnabledOrThrow(): Boolean =
+                daybreakRedEnabled.getRequired("daybreak_red_enabled")
 
             /**
              * The title of the project as seen on the dashboard. Returns empty if the JSON property
@@ -16585,6 +16676,26 @@ private constructor(
              * invalid.
              */
             fun titleOrThrow(): String = title.getRequired("title")
+
+            /**
+             * Returns the raw JSON value of [daybreakBlueEnabled].
+             *
+             * Unlike [daybreakBlueEnabled], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("daybreak_blue_enabled")
+            @ExcludeMissing
+            fun _daybreakBlueEnabled(): JsonField<Boolean> = daybreakBlueEnabled
+
+            /**
+             * Returns the raw JSON value of [daybreakRedEnabled].
+             *
+             * Unlike [daybreakRedEnabled], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("daybreak_red_enabled")
+            @ExcludeMissing
+            fun _daybreakRedEnabled(): JsonField<Boolean> = daybreakRedEnabled
 
             /**
              * Returns the raw JSON value of [title].
@@ -16607,7 +16718,12 @@ private constructor(
              * and unrecognized values are preserved.
              */
             fun _allProperties(): Map<String, JsonValue> =
-                collectAllProperties(additionalProperties, "title" to this.title)
+                collectAllProperties(
+                    additionalProperties,
+                    "daybreak_blue_enabled" to this.daybreakBlueEnabled,
+                    "daybreak_red_enabled" to this.daybreakRedEnabled,
+                    "title" to this.title,
+                )
 
             @JvmSynthetic
             internal fun _additionalProperties(): Map<String, JsonValue> =
@@ -16628,13 +16744,45 @@ private constructor(
             /** A builder for [ChangesRequested]. */
             class Builder internal constructor() {
 
+                private var daybreakBlueEnabled: JsonField<Boolean> = JsonMissing.of()
+                private var daybreakRedEnabled: JsonField<Boolean> = JsonMissing.of()
                 private var title: JsonField<String> = JsonMissing.of()
                 private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
 
                 @JvmSynthetic
                 internal fun from(changesRequested: ChangesRequested) = apply {
+                    daybreakBlueEnabled = changesRequested.daybreakBlueEnabled
+                    daybreakRedEnabled = changesRequested.daybreakRedEnabled
                     title = changesRequested.title
                     additionalProperties = changesRequested.additionalProperties.toMutableMap()
+                }
+
+                fun daybreakBlueEnabled(daybreakBlueEnabled: Boolean) =
+                    daybreakBlueEnabled(JsonField.of(daybreakBlueEnabled))
+
+                /**
+                 * Sets [Builder.daybreakBlueEnabled] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.daybreakBlueEnabled] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun daybreakBlueEnabled(daybreakBlueEnabled: JsonField<Boolean>) = apply {
+                    this.daybreakBlueEnabled = daybreakBlueEnabled
+                }
+
+                fun daybreakRedEnabled(daybreakRedEnabled: Boolean) =
+                    daybreakRedEnabled(JsonField.of(daybreakRedEnabled))
+
+                /**
+                 * Sets [Builder.daybreakRedEnabled] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.daybreakRedEnabled] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun daybreakRedEnabled(daybreakRedEnabled: JsonField<Boolean>) = apply {
+                    this.daybreakRedEnabled = daybreakRedEnabled
                 }
 
                 /** The title of the project as seen on the dashboard. */
@@ -16677,7 +16825,12 @@ private constructor(
                  * Further updates to this [Builder] will not mutate the returned instance.
                  */
                 fun build(): ChangesRequested =
-                    ChangesRequested(title, additionalProperties.toMutableMap())
+                    ChangesRequested(
+                        daybreakBlueEnabled,
+                        daybreakRedEnabled,
+                        title,
+                        additionalProperties.toMutableMap(),
+                    )
             }
 
             private var validated: Boolean = false
@@ -16697,6 +16850,8 @@ private constructor(
                     return@apply
                 }
 
+                daybreakBlueEnabled()
+                daybreakRedEnabled()
                 title()
                 validated = true
             }
@@ -16715,7 +16870,11 @@ private constructor(
              *
              * Used for best match union deserialization.
              */
-            @JvmSynthetic internal fun validity(): Int = (if (title.asKnown().isPresent) 1 else 0)
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (if (daybreakBlueEnabled.asKnown().isPresent) 1 else 0) +
+                    (if (daybreakRedEnabled.asKnown().isPresent) 1 else 0) +
+                    (if (title.asKnown().isPresent) 1 else 0)
 
             override fun equals(other: Any?): Boolean {
                 if (this === other) {
@@ -16723,16 +16882,263 @@ private constructor(
                 }
 
                 return other is ChangesRequested &&
+                    daybreakBlueEnabled == other.daybreakBlueEnabled &&
+                    daybreakRedEnabled == other.daybreakRedEnabled &&
                     title == other.title &&
                     additionalProperties == other.additionalProperties
             }
 
-            private val hashCode: Int by lazy { Objects.hash(title, additionalProperties) }
+            private val hashCode: Int by lazy {
+                Objects.hash(daybreakBlueEnabled, daybreakRedEnabled, title, additionalProperties)
+            }
 
             override fun hashCode(): Int = hashCode
 
             override fun toString() =
-                "ChangesRequested{title=$title, additionalProperties=$additionalProperties}"
+                "ChangesRequested{daybreakBlueEnabled=$daybreakBlueEnabled, daybreakRedEnabled=$daybreakRedEnabled, title=$title, additionalProperties=$additionalProperties}"
+        }
+
+        class Previous
+        @JsonCreator(mode = JsonCreator.Mode.DISABLED)
+        private constructor(
+            private val daybreakBlueEnabled: JsonField<Boolean>,
+            private val daybreakRedEnabled: JsonField<Boolean>,
+            private val additionalProperties: MutableMap<String, JsonValue>,
+        ) {
+
+            @JsonCreator
+            private constructor(
+                @JsonProperty("daybreak_blue_enabled")
+                @ExcludeMissing
+                daybreakBlueEnabled: JsonField<Boolean> = JsonMissing.of(),
+                @JsonProperty("daybreak_red_enabled")
+                @ExcludeMissing
+                daybreakRedEnabled: JsonField<Boolean> = JsonMissing.of(),
+            ) : this(daybreakBlueEnabled, daybreakRedEnabled, mutableMapOf())
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun daybreakBlueEnabled(): java.util.Optional<Boolean> =
+                daybreakBlueEnabled.getOptional("daybreak_blue_enabled")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun daybreakBlueEnabledOrThrow(): Boolean =
+                daybreakBlueEnabled.getRequired("daybreak_blue_enabled")
+
+            /**
+             * Returns empty if the JSON property is missing or null.
+             *
+             * @throws OpenAIInvalidDataException if the value has an unexpected type.
+             */
+            fun daybreakRedEnabled(): java.util.Optional<Boolean> =
+                daybreakRedEnabled.getOptional("daybreak_red_enabled")
+
+            /**
+             * Returns the value or throws [OpenAIInvalidDataException] if it is missing, null, or
+             * invalid.
+             */
+            fun daybreakRedEnabledOrThrow(): Boolean =
+                daybreakRedEnabled.getRequired("daybreak_red_enabled")
+
+            /**
+             * Returns the raw JSON value of [daybreakBlueEnabled].
+             *
+             * Unlike [daybreakBlueEnabled], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("daybreak_blue_enabled")
+            @ExcludeMissing
+            fun _daybreakBlueEnabled(): JsonField<Boolean> = daybreakBlueEnabled
+
+            /**
+             * Returns the raw JSON value of [daybreakRedEnabled].
+             *
+             * Unlike [daybreakRedEnabled], this method doesn't throw if the JSON field has an
+             * unexpected type.
+             */
+            @JsonProperty("daybreak_red_enabled")
+            @ExcludeMissing
+            fun _daybreakRedEnabled(): JsonField<Boolean> = daybreakRedEnabled
+
+            @JsonAnySetter
+            private fun putAdditionalProperty(key: String, value: JsonValue) {
+                additionalProperties.put(key, value)
+            }
+
+            /**
+             * Returns an immutable snapshot of all present JSON properties, including declared and
+             * additional properties.
+             *
+             * Keys use their JSON names. Declared properties take precedence over additional
+             * properties with the same name. Missing properties are omitted, while explicit nulls
+             * and unrecognized values are preserved.
+             */
+            fun _allProperties(): Map<String, JsonValue> =
+                collectAllProperties(
+                    additionalProperties,
+                    "daybreak_blue_enabled" to this.daybreakBlueEnabled,
+                    "daybreak_red_enabled" to this.daybreakRedEnabled,
+                )
+
+            @JvmSynthetic
+            internal fun _additionalProperties(): Map<String, JsonValue> =
+                Collections.unmodifiableMap(additionalProperties)
+
+            @JsonAnyGetter
+            @ExcludeMissing
+            private fun additionalProperties(): Map<String, JsonValue> = additionalProperties
+
+            fun toBuilder() = Builder().from(this)
+
+            companion object {
+
+                /** Returns a mutable builder for constructing an instance of [Previous]. */
+                @JvmStatic fun builder() = Builder()
+            }
+
+            /** A builder for [Previous]. */
+            class Builder internal constructor() {
+
+                private var daybreakBlueEnabled: JsonField<Boolean> = JsonMissing.of()
+                private var daybreakRedEnabled: JsonField<Boolean> = JsonMissing.of()
+                private var additionalProperties: MutableMap<String, JsonValue> = mutableMapOf()
+
+                @JvmSynthetic
+                internal fun from(previous: Previous) = apply {
+                    daybreakBlueEnabled = previous.daybreakBlueEnabled
+                    daybreakRedEnabled = previous.daybreakRedEnabled
+                    additionalProperties = previous.additionalProperties.toMutableMap()
+                }
+
+                fun daybreakBlueEnabled(daybreakBlueEnabled: Boolean) =
+                    daybreakBlueEnabled(JsonField.of(daybreakBlueEnabled))
+
+                /**
+                 * Sets [Builder.daybreakBlueEnabled] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.daybreakBlueEnabled] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun daybreakBlueEnabled(daybreakBlueEnabled: JsonField<Boolean>) = apply {
+                    this.daybreakBlueEnabled = daybreakBlueEnabled
+                }
+
+                fun daybreakRedEnabled(daybreakRedEnabled: Boolean) =
+                    daybreakRedEnabled(JsonField.of(daybreakRedEnabled))
+
+                /**
+                 * Sets [Builder.daybreakRedEnabled] to an arbitrary JSON value.
+                 *
+                 * You should usually call [Builder.daybreakRedEnabled] with a well-typed [Boolean]
+                 * value instead. This method is primarily for setting the field to an undocumented
+                 * or not yet supported value.
+                 */
+                fun daybreakRedEnabled(daybreakRedEnabled: JsonField<Boolean>) = apply {
+                    this.daybreakRedEnabled = daybreakRedEnabled
+                }
+
+                fun additionalProperties(additionalProperties: Map<String, JsonValue>) = apply {
+                    this.additionalProperties.clear()
+                    putAllAdditionalProperties(additionalProperties)
+                }
+
+                fun putAdditionalProperty(key: String, value: JsonValue) = apply {
+                    additionalProperties.put(key, value)
+                }
+
+                fun putAllAdditionalProperties(additionalProperties: Map<String, JsonValue>) =
+                    apply {
+                        this.additionalProperties.putAll(additionalProperties)
+                    }
+
+                fun removeAdditionalProperty(key: String) = apply {
+                    additionalProperties.remove(key)
+                }
+
+                fun removeAllAdditionalProperties(keys: Set<String>) = apply {
+                    keys.forEach(::removeAdditionalProperty)
+                }
+
+                /**
+                 * Returns an immutable instance of [Previous].
+                 *
+                 * Further updates to this [Builder] will not mutate the returned instance.
+                 */
+                fun build(): Previous =
+                    Previous(
+                        daybreakBlueEnabled,
+                        daybreakRedEnabled,
+                        additionalProperties.toMutableMap(),
+                    )
+            }
+
+            private var validated: Boolean = false
+
+            /**
+             * Validates that the types of all values in this object match their expected types
+             * recursively.
+             *
+             * This method is _not_ forwards compatible with new types from the API for existing
+             * fields.
+             *
+             * @throws OpenAIInvalidDataException if any value type in this object doesn't match its
+             *   expected type.
+             */
+            fun validate(): Previous = apply {
+                if (validated) {
+                    return@apply
+                }
+
+                daybreakBlueEnabled()
+                daybreakRedEnabled()
+                validated = true
+            }
+
+            fun isValid(): Boolean =
+                try {
+                    validate()
+                    true
+                } catch (e: OpenAIInvalidDataException) {
+                    false
+                }
+
+            /**
+             * Returns a score indicating how many valid values are contained in this object
+             * recursively.
+             *
+             * Used for best match union deserialization.
+             */
+            @JvmSynthetic
+            internal fun validity(): Int =
+                (if (daybreakBlueEnabled.asKnown().isPresent) 1 else 0) +
+                    (if (daybreakRedEnabled.asKnown().isPresent) 1 else 0)
+
+            override fun equals(other: Any?): Boolean {
+                if (this === other) {
+                    return true
+                }
+
+                return other is Previous &&
+                    daybreakBlueEnabled == other.daybreakBlueEnabled &&
+                    daybreakRedEnabled == other.daybreakRedEnabled &&
+                    additionalProperties == other.additionalProperties
+            }
+
+            private val hashCode: Int by lazy {
+                Objects.hash(daybreakBlueEnabled, daybreakRedEnabled, additionalProperties)
+            }
+
+            override fun hashCode(): Int = hashCode
+
+            override fun toString() =
+                "Previous{daybreakBlueEnabled=$daybreakBlueEnabled, daybreakRedEnabled=$daybreakRedEnabled, additionalProperties=$additionalProperties}"
         }
 
         override fun equals(other: Any?): Boolean {
@@ -16743,17 +17149,18 @@ private constructor(
             return other is ProjectUpdated &&
                 id == other.id &&
                 changesRequested == other.changesRequested &&
+                previous == other.previous &&
                 additionalProperties == other.additionalProperties
         }
 
         private val hashCode: Int by lazy {
-            Objects.hash(id, changesRequested, additionalProperties)
+            Objects.hash(id, changesRequested, previous, additionalProperties)
         }
 
         override fun hashCode(): Int = hashCode
 
         override fun toString() =
-            "ProjectUpdated{id=$id, changesRequested=$changesRequested, additionalProperties=$additionalProperties}"
+            "ProjectUpdated{id=$id, changesRequested=$changesRequested, previous=$previous, additionalProperties=$additionalProperties}"
     }
 
     /** The details for events with this `type`. */
