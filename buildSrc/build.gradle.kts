@@ -14,7 +14,7 @@ val compatibilityTestDependencies by configurations.creating {
     isCanBeConsumed = false
 }
 
-val sdkKotlinPluginVersion = "2.4.21"
+val sdkKotlinPluginVersion = "2.5.0"
 
 dependencies {
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$sdkKotlinPluginVersion")
