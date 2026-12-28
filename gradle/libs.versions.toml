@@ -1,6 +1,6 @@
 [versions]
 okhttp = "4.12.1"
-jacksonPublished = "2.21.8"
+jacksonPublished = "2.22.4"
 
 [libraries]
 okhttp-client = { module = "com.squareup.okhttp3:okhttp", version.ref = "okhttp" }
