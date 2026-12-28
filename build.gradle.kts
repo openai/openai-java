@@ -1,3 +1,4 @@
+import com.openai.gradle.CoreCompilationDependencies
 import com.openai.gradle.CoreCompilationShards
 import com.openai.gradle.GenerateVersionSupportMatrixTask
 import com.openai.gradle.VersionSupportPolicy
@@ -6,6 +7,9 @@ import org.gradle.api.plugins.JavaPluginExtension
 import org.gradle.api.tasks.SourceSetContainer
 import org.gradle.api.tasks.compile.JavaCompile
 import org.jetbrains.dokka.gradle.AbstractDokkaLeafTask
+import org.jetbrains.kotlin.buildtools.api.ExperimentalBuildToolsApi
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 buildscript {
@@ -89,6 +93,15 @@ apply(from = "gradle/kotlin-format.gradle.kts")
 
 // The root tasks include buildSrc and every SDK module using the same formatter.
 subprojects {
+    // The SDK and the compatibility detector's temporary projects both emit Kotlin 2.0
+    // metadata. The 2.5 plugin can use the SDK runtime's compiler to retain that target.
+    pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+        extensions.configure<KotlinJvmProjectExtension> {
+            @OptIn(ExperimentalBuildToolsApi::class, ExperimentalKotlinGradlePluginApi::class)
+            compilerVersion.set(CoreCompilationDependencies.KOTLIN_RUNTIME_VERSION)
+        }
+    }
+
     val modulePath = path
     pluginManager.withPlugin("openai.kotlin") {
         listOf("formatKotlin", "lintKotlin").forEach { taskName ->
