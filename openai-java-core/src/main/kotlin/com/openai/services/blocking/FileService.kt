@@ -40,15 +40,9 @@ interface FileService {
      * MB, and each project can store up to 2.5 TB of files in total. There is no organization-wide
      * storage limit. Uploads to this endpoint are rate-limited to 1,000 requests per minute per
      * authenticated user.
-     * - The Assistants API supports files up to 2 million tokens and of specific file types. See
-     *   the [Assistants Tools guide](https://developers.openai.com/api/docs/guides/tools) for
-     *   details.
-     * - The Fine-tuning API only supports `.jsonl` files. The input also has certain required
-     *   formats for fine-tuning
-     *   [chat](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data)
-     *   or
-     *   [completions](https://developers.openai.com/api/docs/guides/supervised-fine-tuning#formatting-your-data)
-     *   models.
+     * - To use a PDF as [file input](https://developers.openai.com/api/docs/guides/file-inputs) in
+     *   the Responses API, set `purpose` to `user_data`. Pass the returned `id` as the `file_id` of
+     *   an `input_file` content item.
      * - The Batch API only supports `.jsonl` files up to 200 MB in size. The input also has a
      *   specific required
      *   [format](https://developers.openai.com/api/docs/guides/batch#1-prepare-your-batch-file).
