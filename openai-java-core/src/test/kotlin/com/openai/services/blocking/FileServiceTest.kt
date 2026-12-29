@@ -36,7 +36,7 @@ internal class FileServiceTest {
             fileService.create(
                 FileCreateParams.builder()
                     .file("Example data".byteInputStream())
-                    .purpose(FilePurpose.ASSISTANTS)
+                    .purpose(FilePurpose.USER_DATA)
                     .expiresAfter(FileCreateParams.ExpiresAfter.builder().seconds(3600L).build())
                     .build()
             )

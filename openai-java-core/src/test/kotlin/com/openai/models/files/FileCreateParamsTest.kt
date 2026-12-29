@@ -13,7 +13,7 @@ internal class FileCreateParamsTest {
     fun create() {
         FileCreateParams.builder()
             .file("Example data".byteInputStream())
-            .purpose(FilePurpose.ASSISTANTS)
+            .purpose(FilePurpose.USER_DATA)
             .expiresAfter(FileCreateParams.ExpiresAfter.builder().seconds(3600L).build())
             .build()
     }
@@ -23,7 +23,7 @@ internal class FileCreateParamsTest {
         val params =
             FileCreateParams.builder()
                 .file("Example data".byteInputStream())
-                .purpose(FilePurpose.ASSISTANTS)
+                .purpose(FilePurpose.USER_DATA)
                 .expiresAfter(FileCreateParams.ExpiresAfter.builder().seconds(3600L).build())
                 .build()
 
@@ -40,7 +40,7 @@ internal class FileCreateParamsTest {
             .isEqualTo(
                 mapOf(
                         "file" to MultipartField.of("Example data".byteInputStream()),
-                        "purpose" to MultipartField.of(FilePurpose.ASSISTANTS),
+                        "purpose" to MultipartField.of(FilePurpose.USER_DATA),
                         "expires_after" to
                             MultipartField.of(
                                 FileCreateParams.ExpiresAfter.builder().seconds(3600L).build()
@@ -57,7 +57,7 @@ internal class FileCreateParamsTest {
         val params =
             FileCreateParams.builder()
                 .file("Example data".byteInputStream())
-                .purpose(FilePurpose.ASSISTANTS)
+                .purpose(FilePurpose.USER_DATA)
                 .build()
 
         val body = params._body()
@@ -73,7 +73,7 @@ internal class FileCreateParamsTest {
             .isEqualTo(
                 mapOf(
                         "file" to MultipartField.of("Example data".byteInputStream()),
-                        "purpose" to MultipartField.of(FilePurpose.ASSISTANTS),
+                        "purpose" to MultipartField.of(FilePurpose.USER_DATA),
                     )
                     .mapValues { (_, field) ->
                         field.map { (it as? ByteArray)?.inputStream() ?: it }
