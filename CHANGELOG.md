@@ -3,9 +3,22 @@
 ## [5.13.0](https://github.com/openai/openai-java/compare/v5.12.1...v5.13.0) (2026-12-30)
 
 
+### Kotlin compatibility
+
+This release adds enum values for model IDs, agent reasoning effort, session errors, webhook events, and cost grouping. If you use an exhaustive `when` expression on one of these enums, handle the new values or add an `else` branch before recompiling. See the [Java v5 enum migration guide](https://github.com/openai/openai-java/blob/main/docs/v5-migration/v5-enum-migration.md#enum-values-and-minor-releases).
+
 ### Features
 
-* **api:** expand model listing, agent, media, and admin APIs ([#1583](https://github.com/openai/openai-java/issues/1583)) ([37f4f4e](https://github.com/openai/openai-java/commit/37f4f4e85a52206945e8811916a6c370684464f1))
+* **Models.** List models with cursor pagination and automatic iteration. Use `after`, `limit`, and `order` to control the results. ([#1583](https://github.com/openai/openai-java/issues/1583)) ([37f4f4e](https://github.com/openai/openai-java/commit/37f4f4e85a52206945e8811916a6c370684464f1))
+* **Model types.** Use `GPT_6_2_CYBER` to select `gpt-6.2-cyber` in `AllModels` and `ResponsesModel`.
+* **Agents.** Start sessions with user, developer, and assistant messages, past function calls, and their outputs. Set agent reasoning effort to `PERSISTENT`.
+* **Session errors.** Handle `api_key_spend_limit_exceeded` and `audio_input_unavailable` on agent turns.
+* **Webhooks.** Receive the session, turn, and call IDs in the new `agent.session.async_action_requested` event.
+* **API keys.** Retrieve organization and project expiry policies, including the effective project limit and which policy sets it.
+* **Project access.** Read Cyber access settings, update Daybreak Blue access, and compare previous and current Daybreak settings in audit logs. Send changes to `external_key_id` in a separate request.
+* **Costs.** Filter and group costs by model family and read `list_amount` for costs before discounts and incentives.
+* **Responses.** Select the Cyber access mode when counting input tokens in the stable and beta APIs.
+* **Live.** Set audio output gain, read billable video duration, and receive Instant Connect application data in `live.transport.connected` webhooks.
 
 
 ### Chores
