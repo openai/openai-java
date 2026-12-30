@@ -4543,7 +4543,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/models/files/FileCreateParams.kt": {
       "mode": "100644",
-      "sha256": "1b9808ecdaa454004244f5b47aa360175c168a6b267c3528f6d37655eaca6cdf"
+      "sha256": "ce00b4b69bc24ae146d4b019cb39c8e2fe612499ab02cc8504215d747fc28630"
     },
     "openai-java-core/src/main/kotlin/com/openai/models/files/FileDeleteParams.kt": {
       "mode": "100644",
@@ -7363,7 +7363,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/FileServiceAsync.kt": {
       "mode": "100644",
-      "sha256": "eae0264212501177caf80a87578301287bc1a76b78b43d2df3410c02b9017ad3"
+      "sha256": "0de63bf2bb038104e76ab2373dd63d19e8d67c4bf83f797a2fccd55a8234b447"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/async/FileServiceAsyncImpl.kt": {
       "mode": "100644",
@@ -8499,7 +8499,7 @@
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/FileService.kt": {
       "mode": "100644",
-      "sha256": "70cbea96a71648140f72fe46eaeb84591ca12e5b9354b84b59c657307d897f81"
+      "sha256": "29d16c7e0a2266b205df7a076cfbabeff7c129adba35ab571f254450fe723195"
     },
     "openai-java-core/src/main/kotlin/com/openai/services/blocking/FileServiceImpl.kt": {
       "mode": "100644",
