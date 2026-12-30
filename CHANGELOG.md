@@ -1,5 +1,40 @@
 # Changelog
 
+## [5.13.0](https://github.com/openai/openai-java/compare/v5.12.1...v5.13.0) (2026-12-30)
+
+
+### Kotlin compatibility
+
+This release adds enum values for model IDs, agent reasoning effort, session errors, webhook events, and cost grouping. If you use an exhaustive `when` expression on one of these enums, handle the new values or add an `else` branch before recompiling. See the [Java v5 enum migration guide](https://github.com/openai/openai-java/blob/main/docs/v5-migration/v5-enum-migration.md#enum-values-and-minor-releases).
+
+### Features
+
+* **Models.** List models with cursor pagination and automatic iteration. Use `after`, `limit`, and `order` to control the results. ([#1583](https://github.com/openai/openai-java/issues/1583)) ([37f4f4e](https://github.com/openai/openai-java/commit/37f4f4e85a52206945e8811916a6c370684464f1))
+* **Model types.** Use `GPT_6_2_CYBER` to select `gpt-6.2-cyber` in `AllModels` and `ResponsesModel`.
+* **Agents.** Start sessions with user, developer, and assistant messages, past function calls, and their outputs. Set agent reasoning effort to `PERSISTENT`.
+* **Session errors.** Handle `api_key_spend_limit_exceeded` and `audio_input_unavailable` on agent turns.
+* **Webhooks.** Receive the session, turn, and call IDs in the new `agent.session.async_action_requested` event.
+* **API keys.** Retrieve organization and project expiry policies, including the effective project limit and which policy sets it.
+* **Project access.** Read Cyber access settings, update Daybreak Blue access, and compare previous and current Daybreak settings in audit logs. Send changes to `external_key_id` in a separate request.
+* **Costs.** Filter and group costs by model family and read `list_amount` for costs before discounts and incentives.
+* **Responses.** Select the Cyber access mode when counting input tokens in the stable and beta APIs.
+* **Live.** Set audio output gain, read billable video duration, and receive Instant Connect application data in `live.transport.connected` webhooks.
+
+
+### Chores
+
+* **api:** clarify PDF uploads and audio translation inputs ([#1594](https://github.com/openai/openai-java/issues/1594)) ([35a795c](https://github.com/openai/openai-java/commit/35a795c457f25f0113c61f7c10f76533c9d3f902))
+
+
+### Build System
+
+* bump actions/create-github-app-token from 3.4.0 to 3.5.0 ([#1589](https://github.com/openai/openai-java/issues/1589)) ([663220d](https://github.com/openai/openai-java/commit/663220d644b7bae4beea4e837b8b3376218c44f4))
+* bump com.fasterxml.jackson:jackson-bom in / ([#1229](https://github.com/openai/openai-java/issues/1229)) ([ea06dab](https://github.com/openai/openai-java/commit/ea06daba90f324adbef91154df33c6c6fafaabaa))
+* bump googleapis/release-please-action from 5.0.2 to 5.0.4 ([#1588](https://github.com/openai/openai-java/issues/1588)) ([e983492](https://github.com/openai/openai-java/commit/e98349245c71db00c08d2dd7e8f0e92ea75231e8))
+* bump gradle-wrapper in / ([#1587](https://github.com/openai/openai-java/issues/1587)) ([ef9449e](https://github.com/openai/openai-java/commit/ef9449ebb8952001217f9f81e43ed8d8084cba96))
+* bump jvm in / ([#1566](https://github.com/openai/openai-java/issues/1566)) ([e060883](https://github.com/openai/openai-java/commit/e060883947af3a5cbeb353b0326d876feee2e110))
+* bump org.jetbrains.kotlin:kotlin-gradle-plugin in / ([#1523](https://github.com/openai/openai-java/issues/1523)) ([2acb2ae](https://github.com/openai/openai-java/commit/2acb2aeae94cd340c383501cfbfaa41337a4b772))
+
 ## [5.12.1](https://github.com/openai/openai-java/compare/v5.12.0...v5.12.1) (2026-12-23)
 
 
