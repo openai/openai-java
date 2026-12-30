@@ -1,5 +1,27 @@
 # Changelog
 
+## [5.13.0](https://github.com/openai/openai-java/compare/v5.12.1...v5.13.0) (2026-12-30)
+
+
+### Features
+
+* **api:** expand model listing, agent, media, and admin APIs ([#1583](https://github.com/openai/openai-java/issues/1583)) ([37f4f4e](https://github.com/openai/openai-java/commit/37f4f4e85a52206945e8811916a6c370684464f1))
+
+
+### Chores
+
+* **api:** clarify PDF uploads and audio translation inputs ([#1594](https://github.com/openai/openai-java/issues/1594)) ([35a795c](https://github.com/openai/openai-java/commit/35a795c457f25f0113c61f7c10f76533c9d3f902))
+
+
+### Build System
+
+* bump actions/create-github-app-token from 3.4.0 to 3.5.0 ([#1589](https://github.com/openai/openai-java/issues/1589)) ([663220d](https://github.com/openai/openai-java/commit/663220d644b7bae4beea4e837b8b3376218c44f4))
+* bump com.fasterxml.jackson:jackson-bom in / ([#1229](https://github.com/openai/openai-java/issues/1229)) ([ea06dab](https://github.com/openai/openai-java/commit/ea06daba90f324adbef91154df33c6c6fafaabaa))
+* bump googleapis/release-please-action from 5.0.2 to 5.0.4 ([#1588](https://github.com/openai/openai-java/issues/1588)) ([e983492](https://github.com/openai/openai-java/commit/e98349245c71db00c08d2dd7e8f0e92ea75231e8))
+* bump gradle-wrapper in / ([#1587](https://github.com/openai/openai-java/issues/1587)) ([ef9449e](https://github.com/openai/openai-java/commit/ef9449ebb8952001217f9f81e43ed8d8084cba96))
+* bump jvm in / ([#1566](https://github.com/openai/openai-java/issues/1566)) ([e060883](https://github.com/openai/openai-java/commit/e060883947af3a5cbeb353b0326d876feee2e110))
+* bump org.jetbrains.kotlin:kotlin-gradle-plugin in / ([#1523](https://github.com/openai/openai-java/issues/1523)) ([2acb2ae](https://github.com/openai/openai-java/commit/2acb2aeae94cd340c383501cfbfaa41337a4b772))
+
 ## [5.12.1](https://github.com/openai/openai-java/compare/v5.12.0...v5.12.1) (2026-12-23)
 
 

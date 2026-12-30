@@ -15,7 +15,7 @@ The REST API documentation can be found on [platform.openai.com](https://platfor
 ### Gradle
 
 ```kotlin
-implementation("com.openai:openai-java:5.12.1")
+implementation("com.openai:openai-java:5.13.0")
 ```
 
 ### Maven
@@ -24,7 +24,7 @@ implementation("com.openai:openai-java:5.12.1")
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java</artifactId>
-  <version>5.12.1</version>
+  <version>5.13.0</version>
 </dependency>
 ```
 
@@ -86,7 +86,7 @@ with normal AWS credentials:
 <!-- x-release-please-start-version -->
 
 ```kotlin
-implementation("com.openai:openai-java-bedrock:5.12.1")
+implementation("com.openai:openai-java-bedrock:5.13.0")
 ```
 
 <!-- x-release-please-end -->
