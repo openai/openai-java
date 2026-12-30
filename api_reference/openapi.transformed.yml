@@ -5956,6 +5956,9 @@ paths:
         - To use a PDF as [file input](https://developers.openai.com/api/docs/guides/file-inputs) in the
           Responses API, set `purpose` to `user_data`. Pass the returned `id` as
           the `file_id` of an `input_file` content item.
+          By default, `user_data` files persist until deleted. Set `expires_after`
+          to delete the file automatically after a specified interval.
+        - Uploads with the legacy `fine-tune` purpose require a `.jsonl` file.
         - The Batch API only supports `.jsonl` files up to 200 MB in size. The input
           also has a specific required
           [format](https://developers.openai.com/api/docs/guides/batch#1-prepare-your-batch-file).
@@ -5974,6 +5977,12 @@ paths:
           multipart/form-data:
             schema:
               $ref: '#/components/schemas/CreateFileRequest'
+            example:
+              file: <binary PDF file>
+              purpose: user_data
+              expires_after:
+                anchor: created_at
+                seconds: 2592000
       responses:
         '200':
           description: OK
@@ -6024,13 +6033,15 @@ paths:
               print(file.id)
             javascript: |-
               import fs from "fs";
-              import OpenAI from "openai";
+              import OpenAI, { toStreamingFile } from "openai";
 
               const openai = new OpenAI();
 
               async function main() {
                 const file = await openai.files.create({
-                  file: fs.createReadStream("salesOverview.pdf"),
+                  file: toStreamingFile(fs.createReadStream("salesOverview.pdf"), "salesOverview.pdf", {
+                    type: "application/pdf",
+                  }),
                   purpose: "user_data",
                   expires_after: {
                     anchor: "created_at",
@@ -33310,7 +33321,6 @@ paths:
         description: Deprecated. Retained only for compatibility with earlier Java clients.
       - name: metadata
         in: query
-        required: false
         schema:
           type: object
           additionalProperties:
@@ -33325,6 +33335,7 @@ paths:
           maxProperties: 16
           x-openai-go-public-type: pointer_collection
         description: Exact string matches supplied as `metadata[key]=value`. All supplied pairs must match. Up to 16 pairs, with keys from 1 to 64 characters and values up to 512 characters. New sessions and metadata updates may take time to appear in filtered results.
+        required: false
         style: deepObject
         explode: true
       responses:
@@ -50959,7 +50970,7 @@ components:
             "created_at": 1677610602,
             "expires_at": 1680202602,
             "filename": "salesOverview.pdf",
-            "purpose": "assistants",
+            "purpose": "user_data",
             "status": "processed"
           }
     OrganizationCertificate:
@@ -114509,6 +114520,541 @@ components:
       type: object
       required:
       - output
+    BetaTokenCountAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/BetaCyberAccessProgramEnum'
+          description: The Cyber mode to use when counting input tokens. Use the same mode as your generation request. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses Standard and does not automatically select a Daybreak mode from the model or workspace access. Selecting a mode for counting does not authorize generation or grant access to that mode. A generation request independently applies its model and access requirements.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Access-program settings to use when counting input tokens.
+    LiveDelegationVideoDelta:
+      description: A chunk of a camera frame for client-owned work. Follows session.delegation.created. Concatenate the deltas for each frame in chunk order and decode as base64.
+      example:
+        type: session.delegation.video.delta
+        event_id: evt_video_001
+        delegation_id: del_abc123
+        frame_index: 0
+        offset_ms: 3400
+        mime_type: image/jpeg
+        chunk_index: 0
+        chunk_count: 1
+        delta: /9j/2Q==
+      type: object
+      properties:
+        event_id:
+          description: The unique ID of the Live server event.
+          type: string
+        client_event_id:
+          description: The event_id of the client command associated with this server event, when supplied.
+          type: string
+        type:
+          default: session.delegation.video.delta
+          type: string
+          const: session.delegation.video.delta
+        delegation_id:
+          description: The client delegation ID.
+          type: string
+        frame_index:
+          description: Zero-based frame index in this delegation.
+          type: integer
+        offset_ms:
+          description: Frame time in milliseconds on the media timeline.
+          type: integer
+        mime_type:
+          description: Image media type, image/jpeg or image/png.
+          type: string
+        chunk_index:
+          description: Zero-based chunk index within this frame.
+          type: integer
+        chunk_count:
+          description: Total chunks in this frame.
+          type: integer
+        delta:
+          description: Chunk of the base64-encoded image.
+          type: string
+      required:
+      - event_id
+      - type
+      - delegation_id
+      - frame_index
+      - offset_ms
+      - mime_type
+      - chunk_index
+      - chunk_count
+      - delta
+      x-oaiMeta:
+        example:
+          type: session.delegation.video.delta
+          event_id: evt_video_001
+          delegation_id: del_abc123
+          frame_index: 0
+          offset_ms: 3400
+          mime_type: image/jpeg
+          chunk_index: 0
+          chunk_count: 1
+          delta: /9j/2Q==
+    LiveConnectionApp:
+      description: Opaque application data supplied on the activated Instant Connect ticket.
+      type: object
+      additionalProperties: true
+    AgentSessionAsyncActionRequestedPayloadResource:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 0
+          description: The ID of the session.
+        requested_action:
+          $ref: '#/components/schemas/AgentSessionRequestedActionPayloadResource'
+      required:
+      - id
+      - requested_action
+      additionalProperties: false
+    AgentSessionRequestedActionPayloadResource:
+      type: object
+      properties:
+        type:
+          type: string
+          const: function_call
+          default: function_call
+        turn_id:
+          type: string
+          minLength: 0
+          description: The ID of the turn that issued the async function call.
+        call_id:
+          type: string
+          minLength: 0
+          description: The ID of the async function call. Match it against the function calls in the turn items.
+      required:
+      - type
+      - turn_id
+      - call_id
+      additionalProperties: false
+    CreateSessionItemParam:
+      x-oai-default-discriminator-value: message
+      discriminator:
+        propertyName: type
+        mapping:
+          function_call: '#/components/schemas/SessionFunctionParamFunctionCall'
+          function_call_output: '#/components/schemas/SessionFunctionParamFunctionCallOutput'
+          message: '#/components/schemas/SessionMessageParam'
+      x-oai-discriminator-values:
+      - message
+      - function_call
+      - function_call_output
+      type: object
+      anyOf:
+      - $ref: '#/components/schemas/SessionMessageParam'
+      - $ref: '#/components/schemas/SessionFunctionParamFunctionCall'
+      - $ref: '#/components/schemas/SessionFunctionParamFunctionCallOutput'
+    SessionMessageParam:
+      x-oai-discriminator-values:
+      - user
+      - developer
+      - assistant
+      discriminator:
+        propertyName: role
+        mapping:
+          user: '#/components/schemas/SessionMessageParamUser'
+          developer: '#/components/schemas/SessionMessageParamDeveloper'
+          assistant: '#/components/schemas/SessionMessageParamAssistant'
+      anyOf:
+      - $ref: '#/components/schemas/SessionMessageParamUser'
+      - $ref: '#/components/schemas/SessionMessageParamDeveloper'
+      - $ref: '#/components/schemas/SessionMessageParamAssistant'
+    SessionMessageParamAssistant:
+      type: object
+      properties:
+        role:
+          type: string
+          const: assistant
+          default: assistant
+          description: The type of the object. Always `assistant`.
+        type:
+          type: string
+          const: message
+          default: message
+          description: The type of a message item.
+        content:
+          $ref: '#/components/schemas/AssistantTextParam'
+        phase:
+          anyOf:
+          - $ref: '#/components/schemas/MessagePhaseParam-2'
+          - type: 'null'
+      required:
+      - role
+      - content
+      additionalProperties: false
+    MessagePhaseParam-2:
+      type: string
+      enum:
+      - commentary
+      - final_answer
+      x-enumDescriptions:
+      - Commentary produced while the agent works.
+      - The agent's final answer.
+      description: The phase of an assistant message.
+    AssistantTextParam:
+      anyOf:
+      - $ref: '#/components/schemas/SessionTextParam'
+      - type: array
+        items:
+          $ref: '#/components/schemas/SessionOutputTextParam'
+        minItems: 1
+        maxItems: 16384
+        title: OutputTextParts
+    SessionOutputTextParam:
+      x-oai-discriminator-values:
+      - output_text
+      discriminator:
+        propertyName: type
+        mapping:
+          output_text: '#/components/schemas/SessionOutputTextParamOutputText'
+      anyOf:
+      - $ref: '#/components/schemas/SessionOutputTextParamOutputText'
+    SessionOutputTextParamOutputText:
+      type: object
+      properties:
+        type:
+          type: string
+          const: output_text
+          default: output_text
+          description: The type of the object. Always `output_text`.
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1048576
+      required:
+      - type
+      - text
+      additionalProperties: false
+    SessionMessageParamDeveloper:
+      type: object
+      properties:
+        role:
+          type: string
+          const: developer
+          default: developer
+          description: The type of the object. Always `developer`.
+        type:
+          type: string
+          const: message
+          default: message
+          description: The type of a message item.
+        content:
+          $ref: '#/components/schemas/SessionTextParam'
+      required:
+      - role
+      - content
+      additionalProperties: false
+    SessionTextParam:
+      anyOf:
+      - type: string
+        minLength: 1
+        maxLength: 1048576
+      - type: array
+        items:
+          $ref: '#/components/schemas/SessionInputTextParam'
+        minItems: 1
+        maxItems: 16384
+        title: InputTextParts
+    SessionInputTextParam:
+      x-oai-discriminator-values:
+      - input_text
+      discriminator:
+        propertyName: type
+        mapping:
+          input_text: '#/components/schemas/SessionInputTextParamInputText'
+      anyOf:
+      - $ref: '#/components/schemas/SessionInputTextParamInputText'
+    SessionInputTextParamInputText:
+      type: object
+      properties:
+        type:
+          type: string
+          const: input_text
+          default: input_text
+          description: The type of the object. Always `input_text`.
+        text:
+          type: string
+          minLength: 1
+          maxLength: 1048576
+      required:
+      - type
+      - text
+      additionalProperties: false
+    SessionMessageParamUser:
+      type: object
+      properties:
+        role:
+          type: string
+          const: user
+          default: user
+          description: The type of the object. Always `user`.
+        type:
+          type: string
+          const: message
+          default: message
+          description: The type of a message item.
+        content:
+          anyOf:
+          - type: string
+            minLength: 1
+            maxLength: 1048576
+          - type: array
+            items:
+              $ref: '#/components/schemas/InputContentParam'
+            minItems: 0
+            maxItems: 16384
+            description: The content of the message.
+            title: UserContentParts
+      required:
+      - role
+      - content
+      additionalProperties: false
+      description: A user message with text or structured content.
+    SessionFunctionParamFunctionCallOutput:
+      type: object
+      properties:
+        type:
+          type: string
+          const: function_call_output
+          default: function_call_output
+          description: The type of the object. Always `function_call_output`.
+        call_id:
+          type: string
+          minLength: 1
+          maxLength: 1048576
+        output:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      required:
+      - type
+      - call_id
+      - output
+      additionalProperties: false
+    SessionFunctionParamFunctionCall:
+      type: object
+      properties:
+        type:
+          type: string
+          const: function_call
+          default: function_call
+          description: The type of the object. Always `function_call`.
+        call_id:
+          type: string
+          minLength: 1
+          maxLength: 1048576
+        name:
+          type: string
+          minLength: 1
+          maxLength: 1048576
+        arguments:
+          type: string
+          minLength: 0
+          maxLength: 1048576
+      required:
+      - type
+      - call_id
+      - name
+      - arguments
+      additionalProperties: false
+      description: A historical call. If a result is supplied, it must follow the call and use its ID.
+    TokenCountAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/CyberAccessProgramEnum'
+          description: The Cyber mode to use when counting input tokens. Use the same mode as your generation request. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses Standard and does not automatically select a Daybreak mode from the model or workspace access. Selecting a mode for counting does not authorize generation or grant access to that mode. A generation request independently applies its model and access requirements.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Access-program settings to use when counting input tokens.
+    WebhookAgentSessionAsyncActionRequested:
+      type: object
+      title: agent.session.async_action_requested
+      description: |
+        Sent when an agent requests an asynchronous action. The session continues running. For a function call, use the turn and call IDs in `data.requested_action` to retrieve the function name and arguments.
+      allOf:
+      - $ref: '#/components/schemas/WebhookAgentSessionEnvelope'
+      - type: object
+        required:
+        - type
+        - data
+        properties:
+          type:
+            type: string
+            description: The event type. Always `agent.session.async_action_requested`.
+            const: agent.session.async_action_requested
+          data:
+            $ref: '#/components/schemas/AgentSessionAsyncActionRequestedPayloadResource'
+      x-oaiMeta:
+        name: agent.session.async_action_requested
+        group: webhook-events
+        example: |
+          {
+            "id": "evt_123",
+            "object": "event",
+            "created_at": 1719168000,
+            "type": "agent.session.async_action_requested",
+            "data": {
+              "id": "sess_123",
+              "requested_action": {
+                "type": "function_call",
+                "turn_id": "turn_123",
+                "call_id": "call_123"
+              }
+            }
+          }
+    LiveSIPAudioCodecPreferences:
+      type: array
+      description: |-
+        Audio codec profiles to offer to the SIP provider, most preferred first. Names are case-insensitive and each profile may appear only once. Omit this field to offer all profiles in the order shown.
+
+        - `opus` offers Opus as `opus/48000/2` (48 kHz RTP clock, 2 channels).
+        - `PCMU` offers G.711 μ-law as `PCMU/8000` (8 kHz RTP clock, 1 channel).
+        - `PCMA` offers G.711 A-law as `PCMA/8000` (8 kHz RTP clock, 1 channel).
+        - `AMR-WB` offers octet-aligned AMR-WB, mode 2 at 12.65 kbit/s as `AMR-WB/16000` (16 kHz RTP clock, 1 channel). SDP format parameters are `max-red=0;mode-change-capability=2;mode-set=2;octet-align=1`.
+      minItems: 1
+      uniqueItems: true
+      items:
+        type: string
+        pattern: ^([oO][pP][uU][sS]|[pP][cC][mM][uU]|[pP][cC][mM][aA]|[aA][mM][rR]-[wW][bB])$
+        not:
+          pattern: \s
+      not:
+        anyOf:
+        - contains:
+            pattern: ^[oO][pP][uU][sS]$
+          minContains: 2
+        - contains:
+            pattern: ^[pP][cC][mM][uU]$
+          minContains: 2
+        - contains:
+            pattern: ^[pP][cC][mM][aA]$
+          minContains: 2
+        - contains:
+            pattern: ^[aA][mM][rR]-[wW][bB]$
+          minContains: 2
+      example:
+      - PCMU
+    first_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+    last_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+    has_more:
+      type: boolean
+    CostModelFamily:
+      anyOf:
+      - type: string
+        minLength: 1
+      - type: string
+        enum:
+        - gpt-5.5
+        - gpt-5.4
+        - gpt-5.2
+        - gpt-5.1
+        - gpt-5
+        - gpt-4.1
+        - gpt-4o
+        - o3
+        - o4-mini
+    PublicUsageApiSource:
+      type: string
+      enum:
+      - agents_api
+      - unlabeled
+    PublicProjectCyberAccess:
+      type: string
+      enum:
+      - standard
+      - daybreak_blue
+      - daybreak_red
+      - organization_managed
+    PublicProjectAccessPrograms:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/PublicProjectCyberAccess'
+          description: Saved project Cyber access, or organization_managed when the organization manages access.
+      type: object
+      required:
+      - cyber
+    ProjectCyberAccessParam:
+      type: string
+      enum:
+      - standard
+      - daybreak_blue
+    UpdateProjectAccessProgramsParam:
+      properties:
+        cyber:
+          $ref: '#/components/schemas/ProjectCyberAccessParam'
+          description: Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
+      additionalProperties: false
+      type: object
+      required: []
+      description: Project access programs to update. Omitted programs keep their settings.
+    OrganizationApiKeyExpiryPolicyResource:
+      properties:
+        object:
+          type: string
+          const: organization.api_key_expiry_policy
+          default: organization.api_key_expiry_policy
+        max_expiry_seconds:
+          anyOf:
+          - type: integer
+            minimum: 1
+            description: When you create a key or update its expiration, the key must expire within this many seconds. If null, this policy does not require expiration. Changing the limit does not change existing expiration dates.
+          - type: 'null'
+      type: object
+      required:
+      - object
+      - max_expiry_seconds
+    ApiKeyExpiryPolicySource:
+      type: string
+      enum:
+      - organization
+      - project
+    EffectiveApiKeyExpiryLimit:
+      properties:
+        value:
+          type: integer
+          minimum: 1
+          description: A key must expire within this many seconds of creation or its latest expiration update. Changing the limit leaves existing expiration dates unchanged.
+        source:
+          $ref: '#/components/schemas/ApiKeyExpiryPolicySource'
+          description: The scope that sets the effective limit. If the limits are equal, the source is `project`.
+      type: object
+      required:
+      - value
+      - source
+    ProjectApiKeyExpiryPolicyResource:
+      properties:
+        object:
+          type: string
+          const: project.api_key_expiry_policy
+          default: project.api_key_expiry_policy
+        max_expiry_seconds:
+          anyOf:
+          - type: integer
+            minimum: 1
+            description: The project's saved limit in seconds, even if the organization sets a shorter limit. This value is null if the project has no limit or expiry policies are disabled.
+          - type: 'null'
+        effective_max_expiry_seconds:
+          anyOf:
+          - $ref: '#/components/schemas/EffectiveApiKeyExpiryLimit'
+            description: The shortest configured limit and its source. Null when expiration is optional.
+          - type: 'null'
+      type: object
+      required:
+      - object
+      - max_expiry_seconds
+      - effective_max_expiry_seconds
     CostsResponseWithDimensions:
       type: object
       properties:
@@ -114870,358 +115416,478 @@ components:
       - call_id
       - action
       - status
-    BetaTokenCountAccessProgramsParam:
-      properties:
-        cyber:
-          $ref: '#/components/schemas/BetaCyberAccessProgramEnum'
-          description: The Cyber mode to use when counting input tokens. Use the same mode as your generation request. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses Standard and does not automatically select a Daybreak mode from the model or workspace access. Selecting a mode for counting does not authorize generation or grant access to that mode. A generation request independently applies its model and access requirements.
-      additionalProperties: false
-      type: object
-      required: []
-      description: Access-program settings to use when counting input tokens.
-    LiveDelegationVideoDelta:
-      description: A chunk of a camera frame for client-owned work. Follows session.delegation.created. Concatenate the deltas for each frame in chunk order and decode as base64.
-      example:
-        type: session.delegation.video.delta
-        event_id: evt_video_001
-        delegation_id: del_abc123
-        frame_index: 0
-        offset_ms: 3400
-        mime_type: image/jpeg
-        chunk_index: 0
-        chunk_count: 1
-        delta: /9j/2Q==
-      type: object
-      properties:
-        event_id:
-          description: The unique ID of the Live server event.
-          type: string
-        client_event_id:
-          description: The event_id of the client command associated with this server event, when supplied.
-          type: string
-        type:
-          default: session.delegation.video.delta
-          type: string
-          const: session.delegation.video.delta
-        delegation_id:
-          description: The client delegation ID.
-          type: string
-        frame_index:
-          description: Zero-based frame index in this delegation.
-          type: integer
-        offset_ms:
-          description: Frame time in milliseconds on the media timeline.
-          type: integer
-        mime_type:
-          description: Image media type, image/jpeg or image/png.
-          type: string
-        chunk_index:
-          description: Zero-based chunk index within this frame.
-          type: integer
-        chunk_count:
-          description: Total chunks in this frame.
-          type: integer
-        delta:
-          description: Chunk of the base64-encoded image.
-          type: string
-      required:
-      - event_id
-      - type
-      - delegation_id
-      - frame_index
-      - offset_ms
-      - mime_type
-      - chunk_index
-      - chunk_count
-      - delta
-      x-oaiMeta:
-        example:
-          type: session.delegation.video.delta
-          event_id: evt_video_001
-          delegation_id: del_abc123
-          frame_index: 0
-          offset_ms: 3400
-          mime_type: image/jpeg
-          chunk_index: 0
-          chunk_count: 1
-          delta: /9j/2Q==
-    LiveConnectionApp:
-      description: Opaque application data supplied on the activated Instant Connect ticket.
-      type: object
-      additionalProperties: true
-    AgentSessionAsyncActionRequestedPayloadResource:
-      type: object
-      properties:
-        id:
-          type: string
-          minLength: 0
-          description: The ID of the session.
-        requested_action:
-          $ref: '#/components/schemas/AgentSessionRequestedActionPayloadResource'
-      required:
-      - id
-      - requested_action
-      additionalProperties: false
-    AgentSessionRequestedActionPayloadResource:
-      type: object
-      properties:
-        type:
-          type: string
-          const: function_call
-          default: function_call
-        turn_id:
-          type: string
-          minLength: 0
-          description: The ID of the turn that issued the async function call.
-        call_id:
-          type: string
-          minLength: 0
-          description: The ID of the async function call. Match it against the function calls in the turn items.
-      required:
-      - type
-      - turn_id
-      - call_id
-      additionalProperties: false
-    CreateSessionItemParam:
-      x-oai-default-discriminator-value: message
+    TextAnnotation:
+      anyOf:
+      - $ref: '#/components/schemas/MessageContentTextAnnotationsFileCitationObject'
+      - $ref: '#/components/schemas/MessageContentTextAnnotationsFilePathObject'
       discriminator:
         propertyName: type
-        mapping:
-          function_call: '#/components/schemas/SessionFunctionParamFunctionCall'
-          function_call_output: '#/components/schemas/SessionFunctionParamFunctionCallOutput'
-          message: '#/components/schemas/SessionMessageParam'
-      x-oai-discriminator-values:
-      - message
-      - function_call
-      - function_call_output
-      type: object
-      anyOf:
-      - $ref: '#/components/schemas/SessionMessageParam'
-      - $ref: '#/components/schemas/SessionFunctionParamFunctionCall'
-      - $ref: '#/components/schemas/SessionFunctionParamFunctionCallOutput'
-    SessionMessageParam:
-      x-oai-discriminator-values:
-      - user
-      - developer
-      - assistant
-      discriminator:
-        propertyName: role
-        mapping:
-          user: '#/components/schemas/SessionMessageParamUser'
-          developer: '#/components/schemas/SessionMessageParamDeveloper'
-          assistant: '#/components/schemas/SessionMessageParamAssistant'
-      anyOf:
-      - $ref: '#/components/schemas/SessionMessageParamUser'
-      - $ref: '#/components/schemas/SessionMessageParamDeveloper'
-      - $ref: '#/components/schemas/SessionMessageParamAssistant'
-    SessionMessageParamAssistant:
-      type: object
-      properties:
-        role:
-          type: string
-          const: assistant
-          default: assistant
-          description: The type of the object. Always `assistant`.
-        type:
-          type: string
-          const: message
-          default: message
-          description: The type of a message item.
-        content:
-          $ref: '#/components/schemas/AssistantTextParam'
-        phase:
-          anyOf:
-          - $ref: '#/components/schemas/MessagePhaseParam-2'
-          - type: 'null'
-      required:
-      - role
-      - content
-      additionalProperties: false
-    MessagePhaseParam-2:
-      type: string
-      enum:
-      - commentary
-      - final_answer
-      x-enumDescriptions:
-      - Commentary produced while the agent works.
-      - The agent's final answer.
-      description: The phase of an assistant message.
-    AssistantTextParam:
-      anyOf:
-      - $ref: '#/components/schemas/SessionTextParam'
-      - type: array
-        items:
-          $ref: '#/components/schemas/SessionOutputTextParam'
-        minItems: 1
-        maxItems: 16384
-        title: OutputTextParts
-    SessionOutputTextParam:
-      x-oai-discriminator-values:
-      - output_text
-      discriminator:
-        propertyName: type
-        mapping:
-          output_text: '#/components/schemas/SessionOutputTextParamOutputText'
-      anyOf:
-      - $ref: '#/components/schemas/SessionOutputTextParamOutputText'
-    SessionOutputTextParamOutputText:
-      type: object
-      properties:
-        type:
-          type: string
-          const: output_text
-          default: output_text
-          description: The type of the object. Always `output_text`.
-        text:
-          type: string
-          minLength: 1
-          maxLength: 1048576
-      required:
-      - type
-      - text
-      additionalProperties: false
-    SessionMessageParamDeveloper:
-      type: object
-      properties:
-        role:
-          type: string
-          const: developer
-          default: developer
-          description: The type of the object. Always `developer`.
-        type:
-          type: string
-          const: message
-          default: message
-          description: The type of a message item.
-        content:
-          $ref: '#/components/schemas/SessionTextParam'
-      required:
-      - role
-      - content
-      additionalProperties: false
-    SessionTextParam:
+    ComparisonFilterValueItems:
       anyOf:
       - type: string
-        minLength: 1
-        maxLength: 1048576
-      - type: array
-        items:
-          $ref: '#/components/schemas/SessionInputTextParam'
-        minItems: 1
-        maxItems: 16384
-        title: InputTextParts
-    SessionInputTextParam:
-      x-oai-discriminator-values:
-      - input_text
+      - type: number
+    TextAnnotationDelta:
+      anyOf:
+      - $ref: '#/components/schemas/MessageDeltaContentTextAnnotationsFileCitationObject'
+      - $ref: '#/components/schemas/MessageDeltaContentTextAnnotationsFilePathObject'
       discriminator:
         propertyName: type
-        mapping:
-          input_text: '#/components/schemas/SessionInputTextParamInputText'
+    MessageContentDelta:
       anyOf:
-      - $ref: '#/components/schemas/SessionInputTextParamInputText'
-    SessionInputTextParamInputText:
+      - $ref: '#/components/schemas/MessageDeltaContentImageFileObject'
+      - $ref: '#/components/schemas/MessageDeltaContentTextObject'
+      - $ref: '#/components/schemas/MessageDeltaContentRefusalObject'
+      - $ref: '#/components/schemas/MessageDeltaContentImageUrlObject'
+      discriminator:
+        propertyName: type
+    MessageContent:
+      anyOf:
+      - $ref: '#/components/schemas/MessageContentImageFileObject'
+      - $ref: '#/components/schemas/MessageContentImageUrlObject'
+      - $ref: '#/components/schemas/MessageContentTextObject'
+      - $ref: '#/components/schemas/MessageContentRefusalObject'
+      discriminator:
+        propertyName: type
+    LocalShellToolCallOutputResource:
       type: object
+      title: Local shell call output
+      description: |
+        The output of a local shell tool call.
       properties:
         type:
           type: string
-          const: input_text
-          default: input_text
-          description: The type of the object. Always `input_text`.
-        text:
+          const: local_shell_call_output
+          description: |
+            The type of the local shell tool call output. Always `local_shell_call_output`.
+        id:
           type: string
-          minLength: 1
-          maxLength: 1048576
-      required:
-      - type
-      - text
-      additionalProperties: false
-    SessionMessageParamUser:
-      type: object
-      properties:
-        role:
-          type: string
-          const: user
-          default: user
-          description: The type of the object. Always `user`.
-        type:
-          type: string
-          const: message
-          default: message
-          description: The type of a message item.
-        content:
-          anyOf:
-          - type: string
-            minLength: 1
-            maxLength: 1048576
-          - type: array
-            items:
-              $ref: '#/components/schemas/InputContentParam'
-            minItems: 0
-            maxItems: 16384
-            description: The content of the message.
-            title: UserContentParts
-      required:
-      - role
-      - content
-      additionalProperties: false
-      description: A user message with text or structured content.
-    SessionFunctionParamFunctionCallOutput:
-      type: object
-      properties:
-        type:
-          type: string
-          const: function_call_output
-          default: function_call_output
-          description: The type of the object. Always `function_call_output`.
-        call_id:
-          type: string
-          minLength: 1
-          maxLength: 1048576
+          description: The unique ID of the local shell tool call output.
         output:
           type: string
-          minLength: 0
-          maxLength: 1048576
+          description: |
+            A JSON string of the output of the local shell tool call.
+        status:
+          anyOf:
+          - type: string
+            enum:
+            - in_progress
+            - completed
+            - incomplete
+            description: |
+              The status of the item. One of `in_progress`, `completed`, or `incomplete`.
+          - type: 'null'
+        call_id:
+          type: string
+          description: The unique ID of the local shell tool call generated by the model.
       required:
+      - id
       - type
       - call_id
       - output
-      additionalProperties: false
-    SessionFunctionParamFunctionCall:
+    ChatModel:
+      type: string
+      enum:
+      - gpt-6-astra
+      - gpt-6.2-astra
+      - gpt-6.3-astra
+      - gpt-6.1-sol
+      - gpt-6.2-sol
+      - gpt-6.1-terra
+      - gpt-6-sol
+      - gpt-6-luna
+      - gpt-5.6-sol
+      - gpt-5.6-terra
+      - gpt-5.6-luna
+      - gpt-5.5
+      - gpt-5.5-2026-04-23
+      - gpt-5.4
+      - gpt-5.4-mini
+      - gpt-5.4-nano
+      - gpt-5.4-mini-2026-03-17
+      - gpt-5.4-nano-2026-03-17
+      - gpt-5.3-chat-latest
+      - gpt-5.2
+      - gpt-5.2-2025-12-11
+      - gpt-5.2-chat-latest
+      - gpt-5.2-pro
+      - gpt-5.2-pro-2025-12-11
+      - gpt-5.1
+      - gpt-5.1-2025-11-13
+      - gpt-5.1-codex
+      - gpt-5.1-mini
+      - gpt-5.1-chat-latest
+      - gpt-5
+      - gpt-5-mini
+      - gpt-5-nano
+      - gpt-5-2025-08-07
+      - gpt-5-mini-2025-08-07
+      - gpt-5-nano-2025-08-07
+      - gpt-5-chat-latest
+      - gpt-4.1
+      - gpt-4.1-mini
+      - gpt-4.1-nano
+      - gpt-4.1-2025-04-14
+      - gpt-4.1-mini-2025-04-14
+      - gpt-4.1-nano-2025-04-14
+      - o4-mini
+      - o4-mini-2025-04-16
+      - o3
+      - o3-2025-04-16
+      - o3-mini
+      - o3-mini-2025-01-31
+      - o1
+      - o1-2024-12-17
+      - o1-preview
+      - o1-preview-2024-09-12
+      - o1-mini
+      - o1-mini-2024-09-12
+      - gpt-4o
+      - gpt-4o-2024-11-20
+      - gpt-4o-2024-08-06
+      - gpt-4o-2024-05-13
+      - gpt-audio-mini
+      - gpt-audio-mini-2025-12-15
+      - gpt-4o-audio-preview
+      - gpt-4o-audio-preview-2024-10-01
+      - gpt-4o-audio-preview-2024-12-17
+      - gpt-4o-audio-preview-2025-06-03
+      - gpt-4o-mini-audio-preview
+      - gpt-4o-mini-audio-preview-2024-12-17
+      - gpt-4o-search-preview
+      - gpt-4o-mini-search-preview
+      - gpt-4o-search-preview-2025-03-11
+      - gpt-4o-mini-search-preview-2025-03-11
+      - chatgpt-4o-latest
+      - codex-mini-latest
+      - gpt-4o-mini
+      - gpt-4o-mini-2024-07-18
+      - gpt-4-turbo
+      - gpt-4-turbo-2024-04-09
+      - gpt-4-0125-preview
+      - gpt-4-turbo-preview
+      - gpt-4-1106-preview
+      - gpt-4
+      - gpt-4-0314
+      - gpt-4-0613
+      - gpt-4-32k
+      - gpt-4-32k-0314
+      - gpt-4-32k-0613
+      - gpt-3.5-turbo
+      - gpt-3.5-turbo-16k
+      - gpt-3.5-turbo-0301
+      - gpt-3.5-turbo-1106
+      - gpt-3.5-turbo-0125
+      x-openai-enum-deprecations:
+        gpt-5.4-nano:
+          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.1:
+          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.1-2025-11-13:
+          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.4-nano-2026-03-17:
+          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4.1-2025-04-14:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4.1:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4.1-mini:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4.1-mini-2025-04-14:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-2024-08-06:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-2024-11-20:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-mini:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-mini-2024-07-18:
+          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.3-chat-latest:
+          message: 'Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.2-chat-latest:
+          message: 'Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.1-codex:
+          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.1-chat-latest:
+          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5-2025-08-07:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5-mini-2025-08-07:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5-nano-2025-08-07:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5-chat-latest:
+          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4.1-nano:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4.1-nano-2025-04-14:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o4-mini:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o4-mini-2025-04-16:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o3-2025-04-16:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o3-mini:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o3-mini-2025-01-31:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o1:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o1-2024-12-17:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-2024-05-13:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-audio-mini:
+          message: 'Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-search-preview-2025-03-11:
+          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-mini-search-preview-2025-03-11:
+          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-turbo:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-turbo-2024-04-09:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-0125-preview:
+          message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-turbo-preview:
+          message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-1106-preview:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-0314:
+          message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-0613:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-3.5-turbo:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-3.5-turbo-1106:
+          message: 'Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-3.5-turbo-0125:
+          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-3.5-turbo-0301:
+          message: 'Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-audio-mini-2025-12-15:
+          message: 'Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-3.5-turbo-16k:
+          message: 'Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o3:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5.1-mini:
+          message: Not a supported model ID. Retained for SDK compatibility.
+        gpt-4-32k:
+          message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-32k-0314:
+          message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4-32k-0613:
+          message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o1-preview:
+          message: 'Announced shutdown date: 2025-07-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o1-preview-2024-09-12:
+          message: 'Announced shutdown date: 2025-07-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-audio-preview-2024-10-01:
+          message: 'Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o1-mini:
+          message: 'Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        o1-mini-2024-09-12:
+          message: 'Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        codex-mini-latest:
+          message: 'Announced shutdown date: 2026-02-12. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        chatgpt-4o-latest:
+          message: 'Announced shutdown date: 2026-02-17. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-audio-preview:
+          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-mini-audio-preview:
+          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-audio-preview-2024-12-17:
+          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-audio-preview-2025-06-03:
+          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-mini-audio-preview-2024-12-17:
+          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-search-preview:
+          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-4o-mini-search-preview:
+          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5-mini:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+        gpt-5-nano:
+          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
+      x-stainless-nominal: false
+    BetaResponseSteerInputContent:
+      discriminator:
+        propertyName: type
+      description: A piece of message content, such as text, an image, or a file.
+      anyOf:
+      - $ref: '#/components/schemas/BetaInputTextContentParam'
+      - $ref: '#/components/schemas/BetaInputImageContentParamAutoParam'
+      - $ref: '#/components/schemas/BetaInputFileContentParam'
+    ChunkingStrategyResponse:
+      description: The strategy used to chunk the file.
       type: object
+      anyOf:
+      - $ref: '#/components/schemas/StaticChunkingStrategyResponseParam'
+      - $ref: '#/components/schemas/OtherChunkingStrategyResponseParam'
+      discriminator:
+        propertyName: type
+    BetaLocalShellToolCallOutputResource:
+      type: object
+      title: Local shell call output
+      description: |
+        The output of a local shell tool call.
       properties:
         type:
           type: string
-          const: function_call
-          default: function_call
-          description: The type of the object. Always `function_call`.
+          const: local_shell_call_output
+          description: |
+            The type of the local shell tool call output. Always `local_shell_call_output`.
+        id:
+          type: string
+          description: The unique ID of the local shell tool call output.
+        output:
+          type: string
+          description: |
+            A JSON string of the output of the local shell tool call.
+        status:
+          anyOf:
+          - type: string
+            enum:
+            - in_progress
+            - completed
+            - incomplete
+            description: |
+              The status of the item. One of `in_progress`, `completed`, or `incomplete`.
+          - type: 'null'
+        agent:
+          anyOf:
+          - $ref: '#/components/schemas/BetaAgentTag'
+          - type: 'null'
+          description: The agent that produced this item.
         call_id:
           type: string
-          minLength: 1
-          maxLength: 1048576
-        name:
-          type: string
-          minLength: 1
-          maxLength: 1048576
-        arguments:
-          type: string
-          minLength: 0
-          maxLength: 1048576
+          description: The unique ID of the local shell tool call generated by the model.
       required:
+      - id
       - type
       - call_id
-      - name
-      - arguments
-      additionalProperties: false
-      description: A historical call. If a result is supplied, it must follow the call and use its ID.
-    TokenCountAccessProgramsParam:
-      properties:
-        cyber:
-          $ref: '#/components/schemas/CyberAccessProgramEnum'
-          description: The Cyber mode to use when counting input tokens. Use the same mode as your generation request. Supported values are `standard`, `daybreak_blue`, and `daybreak_red`. If omitted, counting uses Standard and does not automatically select a Daybreak mode from the model or workspace access. Selecting a mode for counting does not authorize generation or grant access to that mode. A generation request independently applies its model and access requirements.
-      additionalProperties: false
+      - output
+    RunStepDeltaStepDetailsToolCall:
+      anyOf:
+      - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsCodeObject'
+      - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsFileSearchObject'
+      - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsFunctionObject'
+      discriminator:
+        propertyName: type
+    RunStepDetailsToolCall:
+      anyOf:
+      - $ref: '#/components/schemas/RunStepDetailsToolCallsCodeObject'
+      - $ref: '#/components/schemas/RunStepDetailsToolCallsFileSearchObject'
+      - $ref: '#/components/schemas/RunStepDetailsToolCallsFunctionObject'
+      discriminator:
+        propertyName: type
+    AutomationMetadataParam:
       type: object
-      required: []
-      description: Access-program settings to use when counting input tokens.
+      additionalProperties:
+        type: string
+        minLength: 0
+        maxLength: 512
+      propertyNames:
+        type: string
+        minLength: 1
+        maxLength: 64
+      minProperties: 0
+      maxProperties: 16
+    FilePurpose:
+      description: |
+        The intended purpose of the uploaded file. Use `user_data` for
+        [file inputs](https://developers.openai.com/api/docs/guides/file-inputs) and `batch` for
+        [Batch API](https://developers.openai.com/api/docs/guides/batch) input files.
+      type: string
+      example: user_data
+      enum:
+      - assistants
+      - batch
+      - fine-tune
+      - vision
+      - user_data
+      - evals
+    ModerationTextInput:
+      type: object
+      description: An object describing text to classify.
+      properties:
+        type:
+          description: Always `text`.
+          type: string
+          const: text
+        text:
+          description: A string of text to classify.
+          type: string
+          example: '...text to classify goes here...'
+      required:
+      - type
+      - text
+    ResponseSteerInputContent:
+      discriminator:
+        propertyName: type
+      description: A piece of message content, such as text, an image, or a file.
+      anyOf:
+      - $ref: '#/components/schemas/InputTextContentParam'
+      - $ref: '#/components/schemas/InputImageContentParamAutoParam'
+      - $ref: '#/components/schemas/InputFileContentParam'
+    AssistantTool:
+      anyOf:
+      - $ref: '#/components/schemas/AssistantToolsCode'
+      - $ref: '#/components/schemas/AssistantToolsFileSearch'
+      - $ref: '#/components/schemas/AssistantToolsFunction'
+      discriminator:
+        propertyName: type
+    OAuthErrorCode:
+      anyOf:
+      - enum:
+        - invalid_grant
+        - invalid_subject_token
+      - type: string
+    DecisionPromptCacheBreakpoint:
+      type: object
+      properties:
+        mode:
+          type: string
+          const: explicit
+          default: explicit
+          description: The breakpoint mode. Always `explicit`.
+      required:
+      - mode
+      additionalProperties: false
+      title: Prompt cache breakpoint
+      description: Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
+    ModerationImageURLInput:
+      type: object
+      description: An object describing an image to classify.
+      properties:
+        type:
+          description: Always `image_url`.
+          type: string
+          const: image_url
+        image_url:
+          type: object
+          description: Contains either an image URL or a data URL for a base64 encoded image.
+          properties:
+            url:
+              type: string
+              description: Either a URL of the image or the base64 encoded image data.
+              format: uri
+              example: https://example.com/image.jpg
+          required:
+          - url
+          x-stainless-go-json: omitzero
+      required:
+      - type
+      - image_url
     SubmitToolOutputsRunRequestWithoutStream:
       type: object
       additionalProperties: false
@@ -115884,42 +116550,6 @@ components:
       - type
       - call_id
       - output
-    WebhookAgentSessionAsyncActionRequested:
-      type: object
-      title: agent.session.async_action_requested
-      description: |
-        Sent when an agent requests an asynchronous action. The session continues running. For a function call, use the turn and call IDs in `data.requested_action` to retrieve the function name and arguments.
-      allOf:
-      - $ref: '#/components/schemas/WebhookAgentSessionEnvelope'
-      - type: object
-        required:
-        - type
-        - data
-        properties:
-          type:
-            type: string
-            description: The event type. Always `agent.session.async_action_requested`.
-            const: agent.session.async_action_requested
-          data:
-            $ref: '#/components/schemas/AgentSessionAsyncActionRequestedPayloadResource'
-      x-oaiMeta:
-        name: agent.session.async_action_requested
-        group: webhook-events
-        example: |
-          {
-            "id": "evt_123",
-            "object": "event",
-            "created_at": 1719168000,
-            "type": "agent.session.async_action_requested",
-            "data": {
-              "id": "sess_123",
-              "requested_action": {
-                "type": "function_call",
-                "turn_id": "turn_123",
-                "call_id": "call_123"
-              }
-            }
-          }
     RunStepDeltaObjectDelta:
       description: The delta containing the fields that have changed on the run step.
       type: object
@@ -115932,625 +116562,6 @@ components:
           - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsObject'
           discriminator:
             propertyName: type
-    LiveSIPAudioCodecPreferences:
-      type: array
-      description: |-
-        Audio codec profiles to offer to the SIP provider, most preferred first. Names are case-insensitive and each profile may appear only once. Omit this field to offer all profiles in the order shown.
-
-        - `opus` offers Opus as `opus/48000/2` (48 kHz RTP clock, 2 channels).
-        - `PCMU` offers G.711 μ-law as `PCMU/8000` (8 kHz RTP clock, 1 channel).
-        - `PCMA` offers G.711 A-law as `PCMA/8000` (8 kHz RTP clock, 1 channel).
-        - `AMR-WB` offers octet-aligned AMR-WB, mode 2 at 12.65 kbit/s as `AMR-WB/16000` (16 kHz RTP clock, 1 channel). SDP format parameters are `max-red=0;mode-change-capability=2;mode-set=2;octet-align=1`.
-      minItems: 1
-      uniqueItems: true
-      items:
-        type: string
-        pattern: ^([oO][pP][uU][sS]|[pP][cC][mM][uU]|[pP][cC][mM][aA]|[aA][mM][rR]-[wW][bB])$
-        not:
-          pattern: \s
-      not:
-        anyOf:
-        - contains:
-            pattern: ^[oO][pP][uU][sS]$
-          minContains: 2
-        - contains:
-            pattern: ^[pP][cC][mM][uU]$
-          minContains: 2
-        - contains:
-            pattern: ^[pP][cC][mM][aA]$
-          minContains: 2
-        - contains:
-            pattern: ^[aA][mM][rR]-[wW][bB]$
-          minContains: 2
-      example:
-      - PCMU
-    first_id:
-      anyOf:
-      - type: string
-      - type: 'null'
-    last_id:
-      anyOf:
-      - type: string
-      - type: 'null'
-    has_more:
-      type: boolean
-    CostModelFamily:
-      anyOf:
-      - type: string
-        minLength: 1
-      - type: string
-        enum:
-        - gpt-5.5
-        - gpt-5.4
-        - gpt-5.2
-        - gpt-5.1
-        - gpt-5
-        - gpt-4.1
-        - gpt-4o
-        - o3
-        - o4-mini
-    PublicUsageApiSource:
-      type: string
-      enum:
-      - agents_api
-      - unlabeled
-    PublicProjectCyberAccess:
-      type: string
-      enum:
-      - standard
-      - daybreak_blue
-      - daybreak_red
-      - organization_managed
-    PublicProjectAccessPrograms:
-      properties:
-        cyber:
-          $ref: '#/components/schemas/PublicProjectCyberAccess'
-          description: Saved project Cyber access, or organization_managed when the organization manages access.
-      type: object
-      required:
-      - cyber
-    ProjectCyberAccessParam:
-      type: string
-      enum:
-      - standard
-      - daybreak_blue
-    UpdateProjectAccessProgramsParam:
-      properties:
-        cyber:
-          $ref: '#/components/schemas/ProjectCyberAccessParam'
-          description: Use `standard` or `daybreak_blue` to disable or enable Daybreak Blue. The API rejects `daybreak_red` and changes to Cyber access on Red projects. Log into the dashboard using SSO or phishing-resistant MFA to change Daybreak Red access.
-      additionalProperties: false
-      type: object
-      required: []
-      description: Project access programs to update. Omitted programs keep their settings.
-    OrganizationApiKeyExpiryPolicyResource:
-      properties:
-        object:
-          type: string
-          const: organization.api_key_expiry_policy
-          default: organization.api_key_expiry_policy
-        max_expiry_seconds:
-          anyOf:
-          - type: integer
-            minimum: 1
-            description: When you create a key or update its expiration, the key must expire within this many seconds. If null, this policy does not require expiration. Changing the limit does not change existing expiration dates.
-          - type: 'null'
-      type: object
-      required:
-      - object
-      - max_expiry_seconds
-    ApiKeyExpiryPolicySource:
-      type: string
-      enum:
-      - organization
-      - project
-    EffectiveApiKeyExpiryLimit:
-      properties:
-        value:
-          type: integer
-          minimum: 1
-          description: A key must expire within this many seconds of creation or its latest expiration update. Changing the limit leaves existing expiration dates unchanged.
-        source:
-          $ref: '#/components/schemas/ApiKeyExpiryPolicySource'
-          description: The scope that sets the effective limit. If the limits are equal, the source is `project`.
-      type: object
-      required:
-      - value
-      - source
-    ProjectApiKeyExpiryPolicyResource:
-      properties:
-        object:
-          type: string
-          const: project.api_key_expiry_policy
-          default: project.api_key_expiry_policy
-        max_expiry_seconds:
-          anyOf:
-          - type: integer
-            minimum: 1
-            description: The project's saved limit in seconds, even if the organization sets a shorter limit. This value is null if the project has no limit or expiry policies are disabled.
-          - type: 'null'
-        effective_max_expiry_seconds:
-          anyOf:
-          - $ref: '#/components/schemas/EffectiveApiKeyExpiryLimit'
-            description: The shortest configured limit and its source. Null when expiration is optional.
-          - type: 'null'
-      type: object
-      required:
-      - object
-      - max_expiry_seconds
-      - effective_max_expiry_seconds
-    ModerationImageURLInput:
-      type: object
-      description: An object describing an image to classify.
-      properties:
-        type:
-          description: Always `image_url`.
-          type: string
-          const: image_url
-        image_url:
-          type: object
-          description: Contains either an image URL or a data URL for a base64 encoded image.
-          properties:
-            url:
-              type: string
-              description: Either a URL of the image or the base64 encoded image data.
-              format: uri
-              example: https://example.com/image.jpg
-          required:
-          - url
-          x-stainless-go-json: omitzero
-      required:
-      - type
-      - image_url
-    DecisionPromptCacheBreakpoint:
-      type: object
-      properties:
-        mode:
-          type: string
-          const: explicit
-          default: explicit
-          description: The breakpoint mode. Always `explicit`.
-      required:
-      - mode
-      additionalProperties: false
-      title: Prompt cache breakpoint
-      description: Marks the exact end of a reusable prompt prefix. The breakpoint inherits its TTL from the request's `prompt_cache_options.ttl`; the boundary is not rounded to a token block.
-    OAuthErrorCode:
-      anyOf:
-      - enum:
-        - invalid_grant
-        - invalid_subject_token
-      - type: string
-    AssistantTool:
-      anyOf:
-      - $ref: '#/components/schemas/AssistantToolsCode'
-      - $ref: '#/components/schemas/AssistantToolsFileSearch'
-      - $ref: '#/components/schemas/AssistantToolsFunction'
-      discriminator:
-        propertyName: type
-    ResponseSteerInputContent:
-      discriminator:
-        propertyName: type
-      description: A piece of message content, such as text, an image, or a file.
-      anyOf:
-      - $ref: '#/components/schemas/InputTextContentParam'
-      - $ref: '#/components/schemas/InputImageContentParamAutoParam'
-      - $ref: '#/components/schemas/InputFileContentParam'
-    ModerationTextInput:
-      type: object
-      description: An object describing text to classify.
-      properties:
-        type:
-          description: Always `text`.
-          type: string
-          const: text
-        text:
-          description: A string of text to classify.
-          type: string
-          example: '...text to classify goes here...'
-      required:
-      - type
-      - text
-    FilePurpose:
-      description: |
-        The intended purpose of the uploaded file. Use `user_data` for
-        [file inputs](https://developers.openai.com/api/docs/guides/file-inputs) and `batch` for
-        [Batch API](https://developers.openai.com/api/docs/guides/batch) input files.
-      type: string
-      enum:
-      - assistants
-      - batch
-      - fine-tune
-      - vision
-      - user_data
-      - evals
-      example: user_data
-    AutomationMetadataParam:
-      type: object
-      additionalProperties:
-        type: string
-        minLength: 0
-        maxLength: 512
-      propertyNames:
-        type: string
-        minLength: 1
-        maxLength: 64
-      minProperties: 0
-      maxProperties: 16
-    RunStepDetailsToolCall:
-      anyOf:
-      - $ref: '#/components/schemas/RunStepDetailsToolCallsCodeObject'
-      - $ref: '#/components/schemas/RunStepDetailsToolCallsFileSearchObject'
-      - $ref: '#/components/schemas/RunStepDetailsToolCallsFunctionObject'
-      discriminator:
-        propertyName: type
-    RunStepDeltaStepDetailsToolCall:
-      anyOf:
-      - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsCodeObject'
-      - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsFileSearchObject'
-      - $ref: '#/components/schemas/RunStepDeltaStepDetailsToolCallsFunctionObject'
-      discriminator:
-        propertyName: type
-    BetaLocalShellToolCallOutputResource:
-      type: object
-      title: Local shell call output
-      description: |
-        The output of a local shell tool call.
-      properties:
-        type:
-          type: string
-          const: local_shell_call_output
-          description: |
-            The type of the local shell tool call output. Always `local_shell_call_output`.
-        id:
-          type: string
-          description: The unique ID of the local shell tool call output.
-        output:
-          type: string
-          description: |
-            A JSON string of the output of the local shell tool call.
-        status:
-          anyOf:
-          - type: string
-            enum:
-            - in_progress
-            - completed
-            - incomplete
-            description: |
-              The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-          - type: 'null'
-        agent:
-          anyOf:
-          - $ref: '#/components/schemas/BetaAgentTag'
-          - type: 'null'
-          description: The agent that produced this item.
-        call_id:
-          type: string
-          description: The unique ID of the local shell tool call generated by the model.
-      required:
-      - id
-      - type
-      - call_id
-      - output
-    ChunkingStrategyResponse:
-      description: The strategy used to chunk the file.
-      type: object
-      anyOf:
-      - $ref: '#/components/schemas/StaticChunkingStrategyResponseParam'
-      - $ref: '#/components/schemas/OtherChunkingStrategyResponseParam'
-      discriminator:
-        propertyName: type
-    BetaResponseSteerInputContent:
-      discriminator:
-        propertyName: type
-      description: A piece of message content, such as text, an image, or a file.
-      anyOf:
-      - $ref: '#/components/schemas/BetaInputTextContentParam'
-      - $ref: '#/components/schemas/BetaInputImageContentParamAutoParam'
-      - $ref: '#/components/schemas/BetaInputFileContentParam'
-    ChatModel:
-      type: string
-      enum:
-      - gpt-6-astra
-      - gpt-6.2-astra
-      - gpt-6.3-astra
-      - gpt-6.1-sol
-      - gpt-6.2-sol
-      - gpt-6.1-terra
-      - gpt-6-sol
-      - gpt-6-luna
-      - gpt-5.6-sol
-      - gpt-5.6-terra
-      - gpt-5.6-luna
-      - gpt-5.5
-      - gpt-5.5-2026-04-23
-      - gpt-5.4
-      - gpt-5.4-mini
-      - gpt-5.4-nano
-      - gpt-5.4-mini-2026-03-17
-      - gpt-5.4-nano-2026-03-17
-      - gpt-5.3-chat-latest
-      - gpt-5.2
-      - gpt-5.2-2025-12-11
-      - gpt-5.2-chat-latest
-      - gpt-5.2-pro
-      - gpt-5.2-pro-2025-12-11
-      - gpt-5.1
-      - gpt-5.1-2025-11-13
-      - gpt-5.1-codex
-      - gpt-5.1-mini
-      - gpt-5.1-chat-latest
-      - gpt-5
-      - gpt-5-mini
-      - gpt-5-nano
-      - gpt-5-2025-08-07
-      - gpt-5-mini-2025-08-07
-      - gpt-5-nano-2025-08-07
-      - gpt-5-chat-latest
-      - gpt-4.1
-      - gpt-4.1-mini
-      - gpt-4.1-nano
-      - gpt-4.1-2025-04-14
-      - gpt-4.1-mini-2025-04-14
-      - gpt-4.1-nano-2025-04-14
-      - o4-mini
-      - o4-mini-2025-04-16
-      - o3
-      - o3-2025-04-16
-      - o3-mini
-      - o3-mini-2025-01-31
-      - o1
-      - o1-2024-12-17
-      - o1-preview
-      - o1-preview-2024-09-12
-      - o1-mini
-      - o1-mini-2024-09-12
-      - gpt-4o
-      - gpt-4o-2024-11-20
-      - gpt-4o-2024-08-06
-      - gpt-4o-2024-05-13
-      - gpt-audio-mini
-      - gpt-audio-mini-2025-12-15
-      - gpt-4o-audio-preview
-      - gpt-4o-audio-preview-2024-10-01
-      - gpt-4o-audio-preview-2024-12-17
-      - gpt-4o-audio-preview-2025-06-03
-      - gpt-4o-mini-audio-preview
-      - gpt-4o-mini-audio-preview-2024-12-17
-      - gpt-4o-search-preview
-      - gpt-4o-mini-search-preview
-      - gpt-4o-search-preview-2025-03-11
-      - gpt-4o-mini-search-preview-2025-03-11
-      - chatgpt-4o-latest
-      - codex-mini-latest
-      - gpt-4o-mini
-      - gpt-4o-mini-2024-07-18
-      - gpt-4-turbo
-      - gpt-4-turbo-2024-04-09
-      - gpt-4-0125-preview
-      - gpt-4-turbo-preview
-      - gpt-4-1106-preview
-      - gpt-4
-      - gpt-4-0314
-      - gpt-4-0613
-      - gpt-4-32k
-      - gpt-4-32k-0314
-      - gpt-4-32k-0613
-      - gpt-3.5-turbo
-      - gpt-3.5-turbo-16k
-      - gpt-3.5-turbo-0301
-      - gpt-3.5-turbo-1106
-      - gpt-3.5-turbo-0125
-      x-openai-enum-deprecations:
-        gpt-5.4-nano:
-          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.1:
-          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.1-2025-11-13:
-          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.4-nano-2026-03-17:
-          message: 'Announced shutdown date: 2027-04-01. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4.1-2025-04-14:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4.1:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4.1-mini:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4.1-mini-2025-04-14:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-2024-08-06:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-2024-11-20:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-mini:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-mini-2024-07-18:
-          message: 'Announced shutdown date: 2027-01-14. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.3-chat-latest:
-          message: 'Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.2-chat-latest:
-          message: 'Announced shutdown date: 2026-08-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.1-codex:
-          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.1-chat-latest:
-          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5-2025-08-07:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5-mini-2025-08-07:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5-nano-2025-08-07:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5-chat-latest:
-          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4.1-nano:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4.1-nano-2025-04-14:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o4-mini:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o4-mini-2025-04-16:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o3-2025-04-16:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o3-mini:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o3-mini-2025-01-31:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o1:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o1-2024-12-17:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-2024-05-13:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-audio-mini:
-          message: 'Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-search-preview-2025-03-11:
-          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-mini-search-preview-2025-03-11:
-          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-turbo:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-turbo-2024-04-09:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-0125-preview:
-          message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-turbo-preview:
-          message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-1106-preview:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-0314:
-          message: 'Announced shutdown date: 2026-03-26. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-0613:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-3.5-turbo:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-3.5-turbo-1106:
-          message: 'Announced shutdown date: 2026-09-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-3.5-turbo-0125:
-          message: 'Announced shutdown date: 2026-10-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-3.5-turbo-0301:
-          message: 'Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-audio-mini-2025-12-15:
-          message: 'Announced shutdown date: 2027-01-20. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-3.5-turbo-16k:
-          message: 'Announced shutdown date: 2024-09-13. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o3:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5.1-mini:
-          message: Not a supported model ID. Retained for SDK compatibility.
-        gpt-4-32k:
-          message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-32k-0314:
-          message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4-32k-0613:
-          message: 'Announced shutdown date: 2025-06-06. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o1-preview:
-          message: 'Announced shutdown date: 2025-07-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o1-preview-2024-09-12:
-          message: 'Announced shutdown date: 2025-07-28. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-audio-preview-2024-10-01:
-          message: 'Announced shutdown date: 2025-10-10. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o1-mini:
-          message: 'Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        o1-mini-2024-09-12:
-          message: 'Announced shutdown date: 2025-10-27. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        codex-mini-latest:
-          message: 'Announced shutdown date: 2026-02-12. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        chatgpt-4o-latest:
-          message: 'Announced shutdown date: 2026-02-17. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-audio-preview:
-          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-mini-audio-preview:
-          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-audio-preview-2024-12-17:
-          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-audio-preview-2025-06-03:
-          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-mini-audio-preview-2024-12-17:
-          message: 'Announced shutdown date: 2026-05-07. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-search-preview:
-          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-4o-mini-search-preview:
-          message: 'Announced shutdown date: 2026-07-23. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5-mini:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-        gpt-5-nano:
-          message: 'Announced shutdown date: 2026-12-11. See https://developers.openai.com/api/docs/deprecations for details and recommended replacements.'
-      x-stainless-nominal: false
-    LocalShellToolCallOutputResource:
-      type: object
-      title: Local shell call output
-      description: |
-        The output of a local shell tool call.
-      properties:
-        type:
-          type: string
-          const: local_shell_call_output
-          description: |
-            The type of the local shell tool call output. Always `local_shell_call_output`.
-        id:
-          type: string
-          description: The unique ID of the local shell tool call output.
-        output:
-          type: string
-          description: |
-            A JSON string of the output of the local shell tool call.
-        status:
-          anyOf:
-          - type: string
-            enum:
-            - in_progress
-            - completed
-            - incomplete
-            description: |
-              The status of the item. One of `in_progress`, `completed`, or `incomplete`.
-          - type: 'null'
-        call_id:
-          type: string
-          description: The unique ID of the local shell tool call generated by the model.
-      required:
-      - id
-      - type
-      - call_id
-      - output
-    MessageContent:
-      anyOf:
-      - $ref: '#/components/schemas/MessageContentImageFileObject'
-      - $ref: '#/components/schemas/MessageContentImageUrlObject'
-      - $ref: '#/components/schemas/MessageContentTextObject'
-      - $ref: '#/components/schemas/MessageContentRefusalObject'
-      discriminator:
-        propertyName: type
-    MessageContentDelta:
-      anyOf:
-      - $ref: '#/components/schemas/MessageDeltaContentImageFileObject'
-      - $ref: '#/components/schemas/MessageDeltaContentTextObject'
-      - $ref: '#/components/schemas/MessageDeltaContentRefusalObject'
-      - $ref: '#/components/schemas/MessageDeltaContentImageUrlObject'
-      discriminator:
-        propertyName: type
-    TextAnnotationDelta:
-      anyOf:
-      - $ref: '#/components/schemas/MessageDeltaContentTextAnnotationsFileCitationObject'
-      - $ref: '#/components/schemas/MessageDeltaContentTextAnnotationsFilePathObject'
-      discriminator:
-        propertyName: type
-    ComparisonFilterValueItems:
-      anyOf:
-      - type: string
-      - type: number
-    TextAnnotation:
-      anyOf:
-      - $ref: '#/components/schemas/MessageContentTextAnnotationsFileCitationObject'
-      - $ref: '#/components/schemas/MessageContentTextAnnotationsFilePathObject'
-      discriminator:
-        propertyName: type
     LiveDecisionQuestionInputPart:
       discriminator:
         propertyName: type
