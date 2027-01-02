@@ -122,14 +122,14 @@ Then in your project's `build.gradle.kts` or `pom.xml`, reference the locally pu
 <!-- x-release-please-start-version -->
 
 ```kotlin
-implementation("com.openai:openai-java:5.13.0")
+implementation("com.openai:openai-java:5.13.1")
 ```
 
 ```xml
 <dependency>
   <groupId>com.openai</groupId>
   <artifactId>openai-java</artifactId>
-  <version>5.13.0</version>
+  <version>5.13.1</version>
 </dependency>
 ```
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.13.1](https://github.com/openai/openai-java/compare/v5.13.0...v5.13.1) (2027-01-02)
+
+
+### Chores
+
+* **api:** clarify PDF uploads and file expiration ([#1596](https://github.com/openai/openai-java/issues/1596)) ([365b6b3](https://github.com/openai/openai-java/commit/365b6b30eaf70c1a144337ef00d056664e7b6a0b))
+
 ## [5.13.0](https://github.com/openai/openai-java/compare/v5.12.1...v5.13.0) (2026-12-30)
 
 
